@@ -12,7 +12,7 @@ compiler-course/
 │   ├── b-recursive/    基本六条规则的递归下降
 │   ├── c-loops/        尾递归改循环
 │   ├── d-ir/           生成三地址码
-│   └── e-functions/    第 3E 讲（C++20）：函数、变量、作用域 → AST → 符号表 → 解释执行 / 中间代码
+│   └── e-functions/    第 3E 讲：函数、变量、作用域 → AST → 符号表 → 执行（java/ 主线，cpp/ 对照）
 ├── 04/                 输入系统概述（FileHandler）
 ├── 05/                 输入缓冲系统实现（Input）
 ├── 06/                 词法分析概念 + 手写词法分析器
@@ -46,7 +46,7 @@ echo "12 3.14 .5 1e10" | java -cp out Main
 | 章 | 内容 | 代码 | 进度 |
 |---|---|---|---|
 | 3 | 语法解析改进及代码生成 | [03/](compiler-course/03/) | ✅ |
-| 3E | 扩展到函数、变量、作用域：EBNF → AST → 符号表 → 解释执行 / 中间代码（C++20） | [03/e-functions/](compiler-course/03/e-functions/) | ✅ |
+| 3E | 扩展到函数、变量、作用域：EBNF → AST → 符号表 → 解释执行 / 中间代码（Java，附 C++20 对照版） | [03/e-functions/](compiler-course/03/e-functions/) | ✅ |
 | 4 | 输入系统及分词系统概述 | [04/](compiler-course/04/) | ✅ |
 | 5 | 输入系统代码实现 | [05/](compiler-course/05/) | ✅ |
 | 6 | 词法解析算法的一些概念说明 | [06/](compiler-course/06/) | ✅ |
@@ -187,4 +187,4 @@ echo "12 3.14 .5 1e10" | java -cp out Main
 
 ## 环境
 
-JDK 11 及以上（开发时用 JDK 21）。第 3E 讲用 C++20（g++ 10+ / clang++ 12+）。源代码只处理 ASCII 输入。
+JDK 11 及以上（开发时用 JDK 21）。第 3E 讲的 Java 版需要 JDK 17+（用到了 record 和 instanceof 模式匹配），C++ 对照版需要 C++20（g++ 10+ / clang++ 12+）。源代码只处理 ASCII 输入。

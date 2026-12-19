@@ -6,7 +6,7 @@
 
 int main(int argc, char** argv) {
     bool trace = false;
-    std::string path = "../sample.c";
+    std::string path = "../../sample.c";
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "-t") trace = true; else path = a;

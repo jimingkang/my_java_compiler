@@ -8,7 +8,7 @@
 | `b-recursive/` | **基本六条规则**的递归下降语法分析（只判断语句是否合法） |
 | `c-loops/` | 把规则 3、5 的尾递归改写成 while 循环，方法数减半 |
 | `d-ir/` | 语法制导翻译：一边分析一边生成三地址码 |
-| `e-functions/` | **第 3E 讲（C++20）**：扩展到函数、变量、作用域的完整程序文法；AST、符号表、解释执行、中间代码。见 [e-functions/README.md](e-functions/README.md) |
+| `e-functions/` | **第 3E 讲（Java，附 C++20 对照版）**：扩展到函数、变量、作用域的完整程序文法；AST、符号表、解释执行、中间代码。见 [e-functions/README.md](e-functions/README.md) |
 
 基本六条规则（消除左递归之后）：
 

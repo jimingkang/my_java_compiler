@@ -7,7 +7,7 @@
 #include "semantic.hpp"
 
 int main(int argc, char** argv) {
-    std::string path = argc > 1 ? argv[1] : "../sample.c";
+    std::string path = argc > 1 ? argv[1] : "../../sample.c";
     std::ifstream in(path);
     if (!in) { std::cerr << "cannot open " << path << "\n"; return 1; }
     std::stringstream ss; ss << in.rdbuf();

@@ -10,12 +10,12 @@ all: $(STEPS)
 	$(CXX) $(CXXFLAGS) -o $@ $<
 
 run: all
-	cd 1-parser  && ./parse ../sample.c
-	cd 2-ast     && ./ast ../sample.c
-	cd 3-symbols && ./check ../sample.c
-	cd 3-symbols && ./check ../errors.c || true
-	cd 4-interp  && ./run -t ../sample.c
-	cd 5-ir      && ./ir ../sample.c
+	cd 1-parser  && ./parse ../../sample.c
+	cd 2-ast     && ./ast ../../sample.c
+	cd 3-symbols && ./check ../../sample.c
+	cd 3-symbols && ./check ../../errors.c || true
+	cd 4-interp  && ./run -t ../../sample.c
+	cd 5-ir      && ./ir ../../sample.c
 
 clean:
 	rm -f $(STEPS)

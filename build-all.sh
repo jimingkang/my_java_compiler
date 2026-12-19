@@ -6,6 +6,6 @@ for dir in $(find . -name '*.java' -printf '%h\n' | sort -u); do
   echo "== $dir"
   (cd "$dir" && rm -rf out && javac -encoding UTF-8 -d out *.java)
 done
-echo "== ./03/e-functions (C++20)"
-make -s -C 03/e-functions
+echo "== ./03/e-functions/cpp (C++20)"
+make -s -C 03/e-functions/cpp
 echo "all chapters compiled"
