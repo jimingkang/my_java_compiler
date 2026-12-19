@@ -1,0 +1,27 @@
+(* 第 3E 讲：完整程序的 EBNF 文法。{ } 表示重复 0 次或多次，[ ] 表示可选 *)
+
+program     = { function } EOF ;
+
+function    = type IDENT "(" [ params ] ")" block ;
+type        = "int" | "void" ;
+params      = "int" IDENT { "," "int" IDENT } ;
+
+block       = "{" { statement } "}" ;
+statement   = declaration
+            | "return" [ expression ] ";"
+            | block
+            | expression ";" ;
+declaration = "int" IDENT [ "=" expression ] ";" ;
+
+(* 下面是第 3 章六条规则的扩展：加了赋值、减法、除法、负号、函数调用 *)
+expression  = assignment ;
+assignment  = IDENT "=" assignment          (* 右结合：a = b = 1 *)
+            | additive ;
+additive    = term { ( "+" | "-" ) term } ;     (* 对应六条规则的 2、3 *)
+term        = unary { ( "*" | "/" ) unary } ;   (* 对应六条规则的 4、5 *)
+unary       = "-" unary | primary ;
+primary     = NUMBER                            (* 对应六条规则的 6 *)
+            | IDENT                             (* 变量 *)
+            | IDENT "(" [ args ] ")"            (* 函数调用 *)
+            | "(" expression ")" ;
+args        = expression { "," expression } ;

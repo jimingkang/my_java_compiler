@@ -1,2 +1,7 @@
 out/
 *.class
+compiler-course/03/e-functions/1-parser/parse
+compiler-course/03/e-functions/2-ast/ast
+compiler-course/03/e-functions/3-symbols/check
+compiler-course/03/e-functions/4-interp/run
+compiler-course/03/e-functions/5-ir/ir

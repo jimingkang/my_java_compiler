@@ -11,7 +11,8 @@ compiler-course/
 │   ├── a-lexer/        词法分析
 │   ├── b-recursive/    基本六条规则的递归下降
 │   ├── c-loops/        尾递归改循环
-│   └── d-ir/           生成三地址码
+│   ├── d-ir/           生成三地址码
+│   └── e-functions/    第 3E 讲（C++20）：函数、变量、作用域 → AST → 符号表 → 解释执行 / 中间代码
 ├── 04/                 输入系统概述（FileHandler）
 ├── 05/                 输入缓冲系统实现（Input）
 ├── 06/                 词法分析概念 + 手写词法分析器
@@ -34,6 +35,8 @@ echo "12 3.14 .5 1e10" | java -cp out Main
 
 **每一章在上一章基础上加了什么、为什么：见 [docs/代码演进.md](docs/代码演进.md)**
 
+**函数和变量是怎么从文法一路走到执行的：见 [docs/3E-函数与变量.md](docs/3E-函数与变量.md)**
+
 ## 课程章节与进度
 
 ✅ 已实现 · ⬜ 待实现
@@ -43,6 +46,7 @@ echo "12 3.14 .5 1e10" | java -cp out Main
 | 章 | 内容 | 代码 | 进度 |
 |---|---|---|---|
 | 3 | 语法解析改进及代码生成 | [03/](compiler-course/03/) | ✅ |
+| 3E | 扩展到函数、变量、作用域：EBNF → AST → 符号表 → 解释执行 / 中间代码（C++20） | [03/e-functions/](compiler-course/03/e-functions/) | ✅ |
 | 4 | 输入系统及分词系统概述 | [04/](compiler-course/04/) | ✅ |
 | 5 | 输入系统代码实现 | [05/](compiler-course/05/) | ✅ |
 | 6 | 词法解析算法的一些概念说明 | [06/](compiler-course/06/) | ✅ |
@@ -183,4 +187,4 @@ echo "12 3.14 .5 1e10" | java -cp out Main
 
 ## 环境
 
-JDK 11 及以上（开发时用 JDK 21）。源代码只处理 ASCII 输入。
+JDK 11 及以上（开发时用 JDK 21）。第 3E 讲用 C++20（g++ 10+ / clang++ 12+）。源代码只处理 ASCII 输入。
