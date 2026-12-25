@@ -1,0 +1,11 @@
+programs/errors.c: line 5: void function 'hello' cannot return a value
+programs/errors.c: line 10: 'x' already declared in this scope at line 9
+programs/errors.c: line 11: undeclared variable 'y'
+programs/errors.c: line 12: 'add' expects 2 argument(s), got 1
+programs/errors.c: line 13: void value used in an expression
+programs/errors.c: line 14: 'break' outside of a loop
+programs/errors.c: line 15: pointer operator '*' is not supported: this language only has int (pointers: course ch. 93)
+programs/errors.c: line 16: array index (x[0]) is not supported: this language only has int
+programs/errors.c: line 17: call to undefined function 'foo'
+programs/errors.c: line 18: 'add' is a function; did you mean add(...)?
+programs/errors.c: line 19: int function 'main' must return a value

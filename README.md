@@ -12,7 +12,9 @@ compiler-course/
 │   ├── b-recursive/    基本六条规则的递归下降
 │   ├── c-loops/        尾递归改循环
 │   ├── d-ir/           生成三地址码
-│   └── e-functions/    第 3E 讲：函数、变量、作用域 → AST → 符号表 → 执行（java/ 主线，cpp/ 对照）
+│   ├── e-functions/    第 3E 讲：函数、变量、作用域 → AST → 符号表 → 执行（java/ 主线，cpp/ 对照）
+│   ├── f-operators/    第 3F 讲：C 的全部运算符（逐层函数 / 优先级爬升）
+│   └── g-c-subset/     第 3G 讲：全部运算符 + 函数 + 变量 + 控制流，能跑的 C 子集
 ├── 04/                 输入系统概述（FileHandler）
 ├── 05/                 输入缓冲系统实现（Input）
 ├── 06/                 词法分析概念 + 手写词法分析器
@@ -37,6 +39,8 @@ echo "12 3.14 .5 1e10" | java -cp out Main
 
 **函数和变量是怎么从文法一路走到执行的：见 [docs/3E-函数与变量.md](docs/3E-函数与变量.md)**
 
+**从六条规则到 C 的全部运算符，再到函数、变量和控制流：见 [docs/从六条规则到C语言.md](docs/从六条规则到C语言.md)**
+
 ## 课程章节与进度
 
 ✅ 已实现 · ⬜ 待实现
@@ -47,6 +51,8 @@ echo "12 3.14 .5 1e10" | java -cp out Main
 |---|---|---|---|
 | 3 | 语法解析改进及代码生成 | [03/](compiler-course/03/) | ✅ |
 | 3E | 扩展到函数、变量、作用域：EBNF → AST → 符号表 → 解释执行 / 中间代码（Java，附 C++20 对照版） | [03/e-functions/](compiler-course/03/e-functions/) | ✅ |
+| 3F | C 的全部 15 级运算符：逐层函数 / 优先级爬升 | [03/f-operators/](compiler-course/03/f-operators/) | ✅ |
+| 3G | 全部运算符 + 函数 + 变量 + if/while/for：能跑的 C 子集 | [03/g-c-subset/](compiler-course/03/g-c-subset/) | ✅ |
 | 4 | 输入系统及分词系统概述 | [04/](compiler-course/04/) | ✅ |
 | 5 | 输入系统代码实现 | [05/](compiler-course/05/) | ✅ |
 | 6 | 词法解析算法的一些概念说明 | [06/](compiler-course/06/) | ✅ |
