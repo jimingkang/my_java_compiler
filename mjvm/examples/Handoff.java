@@ -2,7 +2,7 @@
 // 又怎样被叫醒。讲解见 docs/mjvm-JVM内存区与多线程.md 第 6 节。
 //
 //   mjvm -v -cp 目录 Handoff
-class Holder implements Runnable {
+class Holder extends Thread {
     public void run() {
         synchronized (Handoff.lock) {
             System.out.println("holder: got the lock, sleeping 200 ms");
@@ -15,7 +15,7 @@ class Holder implements Runnable {
     }
 }
 
-class Blocked implements Runnable {
+class Blocked extends Thread {
     public void run() {
         System.out.println("blocked: trying");
         synchronized (Handoff.lock) {
@@ -28,8 +28,10 @@ public class Handoff {
     static final Object lock = new Object();
 
     public static void main(String[] args) throws InterruptedException {
-        Thread h = new Thread(new Holder(), "holder");
-        Thread b = new Thread(new Blocked(), "blocked");
+        Thread h = new Holder();
+        Thread b = new Blocked();
+        h.setName("holder");
+        b.setName("blocked");
         h.start();
         Thread.sleep(50);                   // 让 holder 先拿到锁
         b.start();

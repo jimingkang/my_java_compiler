@@ -31,7 +31,7 @@ JVM 规范把运行时内存分成几块。按“谁能看到”来记最清楚�
 这是 xv6 上运行 `Areas` 时的真实地址：
 
 ```
-0x000000  mjvm 程序自己的代码（thread_main 在 0x8a70）
+0x000000  mjvm 程序自己的代码（thread_main 在 0x8ac0）
 0x018000  ┌ vm_alloc 向内核要的第一块 1 MB
           │ 0x018000  Class java/lang/Object      方法区
           │ 0x01db60  Class Areas                 方法区
@@ -313,14 +313,14 @@ ObjectMonitor 地址 | 10          inflated：有人在排队或 wait，队列�
 ```
 [k] cpu0 tid 18 clone -> tid 19 (tgid 17)                      main 启动 holder
 holder: got the lock, sleeping 200 ms                          一次 CAS，没进内核
-[k] cpu0 tid 18 clone -> tid 20 (tgid 17)                      main 启动 blocked
+[k] cpu3 tid 18 clone -> tid 20 (tgid 17)                      main 启动 blocked
 blocked: trying
 [mjvm] blocked: inflate Object@9e790 (contention), thin owner=holder
 [mjvm] blocked: blocked on Object@9e790 (owner holder), park
-[k] cpu1 tid 20 sync_wait(sem 2): value=0 -> SLEEPING          睡着，cpu1 让出来了
+[k] cpu0 tid 20 sync_wait(sem 2): value=0 -> SLEEPING          睡着，cpu0 让出来了
 holder: releasing
-[k] cpu2 tid 19 sync_signal(sem 2): value->1, wakeup           holder 解锁时叫醒它
-[k] cpu0 tid 20 sync_wait(sem 2): woken, RUNNING again, value->0    换到 cpu0 上醒来
+[k] cpu1 tid 19 sync_signal(sem 2): value->1, wakeup           holder 解锁时叫醒它
+[k] cpu0 tid 20 sync_wait(sem 2): woken, RUNNING again, value->0
 blocked: got the lock
 ```
 
@@ -338,7 +338,7 @@ blocked: got the lock
    ```
 5. **调度器换人。** [`scheduler()`](https://github.com/jimingkang/xv6-aarch64/blob/7d36e19/kernel/core/proc.c#L1744) 只挑 `RUNNABLE` 的，所以睡着的线程不占 CPU。
 6. **解锁。** `holder` 看到锁字已经膨胀，就把 `owner` 直接改成队首的 `blocked`，再 `sync_signal`。内核把值加 1，`wakeup()` 把等在这个信号量上的线程改成 `RUNNABLE`。
-7. **恢复。** 某个空闲的核挑中它，`swtch` 回到当初 `sched()` 的位置，一路返回用户态。上面它睡在 cpu1、醒在 cpu0，因为 xv6 的所有核都从同一张进程表里挑人。
+7. **恢复。** 某个空闲的核挑中它，`swtch` 回到当初 `sched()` 的位置，一路返回用户态。醒来时不一定还在原来的核上：xv6 的所有核都从同一张进程表里挑人，我另一次运行时它就睡在 cpu1、醒在 cpu0。
 
 **为什么不会丢失唤醒？** 两层各有保证：
 
@@ -414,7 +414,7 @@ synchronized {}  = 80000
 
 **已修：信号量用完就不还。** xv6 的同步对象表是全局的，一共 64 个，进程退出时内核不回收，原版 mjvm 也没有销毁它们。我在 xv6 上连续运行 `Counter`（每次用 9 个），第 8 次报 `out of kernel sync objects`，之后任何 Java 程序都起不来，直到重启。本目录的 `plat_xv6.c` 改成退出时逐个 `sync_destroy`，连跑 9 次正常。如果用 `System.exit` 退出时还有线程睡着，那几个仍然会漏，彻底的办法是让内核在进程退出时回收。
 
-**xv6 上的睡眠很粗。** `usleep` 按 100 ms 的时钟滴答向上取整，所以 `Thread.sleep(50)` 在 xv6 上可能睡到 100 ms。同一个 `Handoff`，Linux 上用了 201 ms，xv6 上用了 380 ms（含打印的开销）。
+**xv6 上的睡眠很粗。** `usleep` 按 100 ms 的时钟滴答向上取整，所以 `Thread.sleep(50)` 在 xv6 上可能睡到 100 ms。同一个 `Handoff`，Linux 上用了 201 ms，xv6 上用了 345 ms（含打印的开销）。
 
 **练习**
 
