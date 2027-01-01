@@ -1,0 +1,83 @@
+diff --git a/kernel/core/proc.c b/kernel/core/proc.c
+index 52ae301..a214746 100644
+--- a/kernel/core/proc.c
++++ b/kernel/core/proc.c
+@@ -1331,6 +1331,9 @@ do_clone(uint64 flags, uint64 stack, uint64 ptid, uint64 ctid,
+   if(flags & CLONE_CHILD_SETTID)
+     copyout(np->vm->pagetable, ctid, (char *)&id, sizeof(id));
+ 
++  if(entry != 0)
++    printf("[k] cpu%d tid %d clone -> tid %d (tgid %d): kstack=%p usp=%p elr=%p\n",
++           cpuid(), p->pid, id, np->tgid, np->kstack, stack, entry);
+   acquire(&wait_lock);
+   np->parent = p;
+   np->vfork_pending = (flags & CLONE_VFORK) != 0;
+@@ -1426,6 +1429,7 @@ threadexit(int status)
+ {
+   struct proc *p = myproc();
+ 
++  printf("[k] cpu%d tid %d texit -> ZOMBIE\n", cpuid(), p->pid);
+   vfork_done(p);
+   net_udp_closeproc(p->pid);
+   vmspace_leave(p->vm);
+@@ -1473,6 +1477,7 @@ threadjoin(int tid, uint64 status_addr)
+         found = 1;
+         if(t->state == ZOMBIE){
+           joined = t->pid;
++          printf("[k] cpu%d tid %d tjoin: reaped tid %d\n", cpuid(), p->pid, joined);
+           if(status_addr != 0 &&
+              copyout(p->vm->pagetable, status_addr,
+                      (char *)&t->xstate, sizeof(t->xstate)) < 0){
+diff --git a/kernel/core/sync.c b/kernel/core/sync.c
+index 66f44cf..e109baf 100644
+--- a/kernel/core/sync.c
++++ b/kernel/core/sync.c
+@@ -112,6 +112,7 @@ ksync_wait(int handle)
+     return -1;
+   }
+ 
++  int slept = 0;
+   o->waiters++;
+   while(o->value == 0){
+     if(myproc()->killed){
+@@ -119,6 +120,9 @@ ksync_wait(int handle)
+       release(&o->lock);
+       return -1;
+     }
++    printf("[k] cpu%d tid %d sync_wait(sem %d): value=0 -> SLEEPING\n",
++           cpuid(), myproc()->pid, (int)(o - synctable.object));
++    slept = 1;
+     sleep(o, &o->lock);
+     // Destruction is forbidden while waiters is non-zero, so o remains valid.
+   }
+@@ -127,6 +131,8 @@ ksync_wait(int handle)
+   if(o->type == SYNC_MUTEX)
+     o->owner = myproc()->pid;
+   o->waiters--;
++  printf("[k] cpu%d tid %d sync_wait(sem %d): %s, value->%d\n", cpuid(), myproc()->pid,
++         (int)(o - synctable.object), slept ? "woken, RUNNING again" : "no sleep", o->value);
+   release(&o->lock);
+   return 0;
+ }
+@@ -160,6 +166,8 @@ ksync_signal(int handle, int count)
+     release(&o->lock);
+     return -1;
+   }
++  printf("[k] cpu%d tid %d sync_signal(sem %d): value->%d, wakeup\n", cpuid(),
++         myproc()->pid, (int)(o - synctable.object), o->value);
+   wakeup(o);
+   release(&o->lock);
+   return 0;
+diff --git a/kernel/core/trap.c b/kernel/core/trap.c
+index f1b916b..2f8cbbf 100644
+--- a/kernel/core/trap.c
++++ b/kernel/core/trap.c
+@@ -68,6 +68,8 @@ userirq(void)
+   devintr();
+   // Give up the CPU if the scheduler asked for it: slice used up, or a
+   // higher-priority process became runnable (timer tick or IPI).
++  if(resched_pending() && p->is_thread)
++    printf("[k] cpu%d tid %d timer: slice used up -> yield\n", cpuid(), p->pid);
+   if(resched_pending())
+     yield();
+ 

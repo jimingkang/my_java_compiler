@@ -55,6 +55,8 @@ echo "12 3.14 .5 1e10" | java -cp out Main
 
 **另一种讲法：Minsk 为什么不从六条规则开始，它和本仓库的思路差在哪里：见 [docs/Minsk对比.md](docs/Minsk对比.md)**
 
+**JVM 怎样运行编译出来的 class（方法区、堆、常量池、main 的执行、线程到操作系统）：代码见 [mjvm/](mjvm/)，讲解见 [docs/mjvm-JVM内存区与多线程.md](docs/mjvm-JVM内存区与多线程.md)**
+
 ## 课程章节与进度
 
 ✅ 已实现 · ⬜ 待实现
