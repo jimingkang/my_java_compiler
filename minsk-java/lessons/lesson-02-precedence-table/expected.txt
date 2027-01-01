@@ -1,0 +1,84 @@
+> 1 + 2 * 3
+tokens:
+  NumberToken '1'
+  PlusToken '+'
+  NumberToken '2'
+  StarToken '*'
+  NumberToken '3'
+语法树:
+  └──BinaryExpression
+     ├──LiteralExpression
+     │  └──NumberToken 1
+     ├──PlusToken +
+     └──BinaryExpression
+        ├──LiteralExpression
+        │  └──NumberToken 2
+        ├──StarToken *
+        └──LiteralExpression
+           └──NumberToken 3
+结果: 7
+
+> (1 + 2) * 3
+tokens:
+  OpenParenthesisToken '('
+  NumberToken '1'
+  PlusToken '+'
+  NumberToken '2'
+  CloseParenthesisToken ')'
+  StarToken '*'
+  NumberToken '3'
+语法树:
+  └──BinaryExpression
+     ├──ParenthesizedExpression
+     │  ├──OpenParenthesisToken (
+     │  ├──BinaryExpression
+     │  │  ├──LiteralExpression
+     │  │  │  └──NumberToken 1
+     │  │  ├──PlusToken +
+     │  │  └──LiteralExpression
+     │  │     └──NumberToken 2
+     │  └──CloseParenthesisToken )
+     ├──StarToken *
+     └──LiteralExpression
+        └──NumberToken 3
+结果: 9
+
+> 10 - 4 - 3
+tokens:
+  NumberToken '10'
+  MinusToken '-'
+  NumberToken '4'
+  MinusToken '-'
+  NumberToken '3'
+语法树:
+  └──BinaryExpression
+     ├──BinaryExpression
+     │  ├──LiteralExpression
+     │  │  └──NumberToken 10
+     │  ├──MinusToken -
+     │  └──LiteralExpression
+     │     └──NumberToken 4
+     ├──MinusToken -
+     └──LiteralExpression
+        └──NumberToken 3
+结果: 3
+
+> 1 + * 2
+tokens:
+  NumberToken '1'
+  PlusToken '+'
+  StarToken '*'
+  NumberToken '2'
+语法树:
+  └──BinaryExpression
+     ├──LiteralExpression
+     │  └──NumberToken 1
+     ├──PlusToken +
+     └──BinaryExpression
+        ├──LiteralExpression
+        │  └──NumberToken
+        ├──StarToken *
+        └──LiteralExpression
+           └──NumberToken 2
+错误: ERROR: Unexpected token <StarToken>, expected <NumberToken>.
+

@@ -1,0 +1,76 @@
+> -1 + 2
+tokens:
+  MinusToken '-'
+  NumberToken '1'
+  PlusToken '+'
+  NumberToken '2'
+语法树:
+  └──BinaryExpression
+     ├──UnaryExpression
+     │  ├──MinusToken -
+     │  └──LiteralExpression
+     │     └──NumberToken 1
+     ├──PlusToken +
+     └──LiteralExpression
+        └──NumberToken 2
+结果: 1
+
+> -(1 + 2) * 3
+tokens:
+  MinusToken '-'
+  OpenParenthesisToken '('
+  NumberToken '1'
+  PlusToken '+'
+  NumberToken '2'
+  CloseParenthesisToken ')'
+  StarToken '*'
+  NumberToken '3'
+语法树:
+  └──BinaryExpression
+     ├──UnaryExpression
+     │  ├──MinusToken -
+     │  └──ParenthesizedExpression
+     │     ├──OpenParenthesisToken (
+     │     ├──BinaryExpression
+     │     │  ├──LiteralExpression
+     │     │  │  └──NumberToken 1
+     │     │  ├──PlusToken +
+     │     │  └──LiteralExpression
+     │     │     └──NumberToken 2
+     │     └──CloseParenthesisToken )
+     ├──StarToken *
+     └──LiteralExpression
+        └──NumberToken 3
+结果: -9
+
+> 2 - -3
+tokens:
+  NumberToken '2'
+  MinusToken '-'
+  MinusToken '-'
+  NumberToken '3'
+语法树:
+  └──BinaryExpression
+     ├──LiteralExpression
+     │  └──NumberToken 2
+     ├──MinusToken -
+     └──UnaryExpression
+        ├──MinusToken -
+        └──LiteralExpression
+           └──NumberToken 3
+结果: 5
+
+> --5
+tokens:
+  MinusToken '-'
+  MinusToken '-'
+  NumberToken '5'
+语法树:
+  └──UnaryExpression
+     ├──MinusToken -
+     └──UnaryExpression
+        ├──MinusToken -
+        └──LiteralExpression
+           └──NumberToken 5
+结果: 5
+

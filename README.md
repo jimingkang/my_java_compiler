@@ -55,6 +55,8 @@ echo "12 3.14 .5 1e10" | java -cp out Main
 
 **另一种讲法：Minsk 为什么不从六条规则开始，它和本仓库的思路差在哪里：见 [docs/Minsk对比.md](docs/Minsk对比.md)**
 
+**按 Minsk 的提交分课：token → 表达式树 → bind，以及加 `!` `&&` `==` 时每层改哪里：见 [minsk-java/lessons/](minsk-java/lessons/)**
+
 ## 课程章节与进度
 
 ✅ 已实现 · ⬜ 待实现
