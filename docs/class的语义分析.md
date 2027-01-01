@@ -305,5 +305,5 @@ int y; if (p) y = 1; else y = 2; System.out.println(y);   // 对
 ## 练习
 
 1. 在 `Bird` 里加一个方法 `void speak(long times)`，猜 `new Bird().speak(2)` 调用哪个，再用 `--trace` 验证。
-2. 把 `Animal.legs` 改成 `private`，看 `Bird` 里哪一处会报错，是哪个阶段报的。
+2. 把 `Animal.legs` 改成 `private`，看哪两处会报错，是哪个阶段报的。
 3. 给 `mjavac` 加上 `var`：`var d = new Dog("rex");`。只需要改 `Attr.localVar`，想一想为什么 `Parser` 不用动。
