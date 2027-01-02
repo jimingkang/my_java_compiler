@@ -51,6 +51,8 @@ echo "12 3.14 .5 1e10" | java -cp out Main
 
 **第 24–56 章语法分析（PDA、LL(1)、LR、LALR）每一章加了什么：见 [docs/语法分析代码演进.md](docs/语法分析代码演进.md)**
 
+**class 是怎么做语义分析的（用 Java 写的 javac，输出 `.class`）：见 [docs/class的语义分析.md](docs/class的语义分析.md)，代码在 [mjavac/](mjavac/)**
+
 **从词法分析到语法分析算法分类（NFA/DFA/PDA、LL(1)、LR/LALR、优先级爬升、调度场、怎么选）：见 [docs/编译器前端概念总览.md](docs/编译器前端概念总览.md)**
 
 **另一种讲法：Minsk 为什么不从六条规则开始，它和本仓库的思路差在哪里：见 [docs/Minsk对比.md](docs/Minsk对比.md)**
