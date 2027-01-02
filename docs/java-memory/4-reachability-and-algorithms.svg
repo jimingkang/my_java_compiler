@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 728" width="1080" height="728" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,WenQuanYi Zen Hei,sans-serif"><title>怎样判断垃圾，怎样回收</title>
+<rect width="1080" height="728" fill="#fff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b91c1c"/></marker><pattern id="d" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f3f4f6"/><path d="M0 0V6" stroke="#b6bcc6" stroke-width="2"/></pattern></defs>
+<text x="40" y="40" font-size="20" fill="#1f2937" text-anchor="start" font-weight="700">第一步：从 GC Root 出发，走得到的就是活的</text>
+<rect x="40" y="64" width="250" height="232" rx="4" fill="#fdecc8" stroke="#b45309" stroke-width="1.4"/>
+<text x="56" y="90" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">GC Root（起点）</text>
+<rect x="56" y="104" width="218" height="36" rx="4" fill="#fff" stroke="#b45309" stroke-width="1.4"/>
+<text x="70" y="127" font-size="14" fill="#1f2937" text-anchor="start">线程栈里的局部变量</text>
+<rect x="56" y="150" width="218" height="36" rx="4" fill="#fff" stroke="#b45309" stroke-width="1.4"/>
+<text x="70" y="173" font-size="14" fill="#1f2937" text-anchor="start">静态字段</text>
+<rect x="56" y="196" width="218" height="36" rx="4" fill="#fff" stroke="#b45309" stroke-width="1.4"/>
+<text x="70" y="219" font-size="14" fill="#1f2937" text-anchor="start">JNI 引用</text>
+<rect x="56" y="242" width="218" height="36" rx="4" fill="#fff" stroke="#b45309" stroke-width="1.4"/>
+<text x="70" y="265" font-size="14" fill="#1f2937" text-anchor="start">正在用的锁对象</text>
+<rect x="340" y="64" width="700" height="232" rx="4" fill="#f7fbf8" stroke="#15803d" stroke-width="2"/>
+<text x="356" y="88" font-size="15" fill="#15803d" text-anchor="start" font-weight="700">堆</text>
+<rect x="400" y="104" width="72" height="36" rx="4" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="436" y="127" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="700">A</text>
+<rect x="530" y="104" width="72" height="36" rx="4" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="566" y="127" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="700">B</text>
+<rect x="660" y="104" width="72" height="36" rx="4" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="696" y="127" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="700">C</text>
+<rect x="400" y="160" width="72" height="36" rx="4" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="436" y="183" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="700">D</text>
+<rect x="530" y="220" width="72" height="36" rx="4" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="566" y="243" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="700">E</text>
+<path d="M274 122L398 122" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M472 122L528 122" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M602 122L658 122" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M274 168L398 176" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M472 186L528 226" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="790" y="104" width="72" height="36" rx="4" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="826" y="127" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="700">X</text>
+<rect x="930" y="104" width="72" height="36" rx="4" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="966" y="127" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="700">Y</text>
+<rect x="860" y="220" width="72" height="36" rx="4" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="896" y="243" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="700">Z</text>
+<path d="M862 114L928 114" fill="none" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#r)"/>
+<path d="M930 130L864 130" fill="none" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#r)"/>
+<text x="896" y="168" font-size="14" fill="#b91c1c" text-anchor="middle">X 和 Y 互相引用，</text>
+<text x="896" y="188" font-size="14" fill="#b91c1c" text-anchor="middle">但没有 Root 能走到：是垃圾</text>
+<text x="40" y="326" font-size="14" fill="#1f2937" text-anchor="start">所以 JVM 不用“引用计数”：计数法里 X 和 Y 的计数都是 1，永远回收不掉。GcDemo 里实测，这样的一对被回收了。</text>
+<text x="40" y="374" font-size="20" fill="#1f2937" text-anchor="start" font-weight="700">第二步：三种回收办法</text>
+<text x="40" y="419" font-size="16" fill="#1f2937" text-anchor="start" font-weight="700">标记-清除</text>
+<rect x="190" y="396" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="222" y="396" width="30" height="34" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="254" y="396" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="286" y="396" width="30" height="34" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="318" y="396" width="30" height="34" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="350" y="396" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="382" y="396" width="30" height="34" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="414" y="396" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="446" y="396" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="478" y="396" width="30" height="34" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<path d="M516 413L556 413" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="564" y="396" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="596" y="396" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="628" y="396" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="660" y="396" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="692" y="396" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="724" y="396" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="756" y="396" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="788" y="396" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="820" y="396" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="852" y="396" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="190" y="454" font-size="14" fill="#1f2937" text-anchor="start">不搬对象，只把垃圾的位置记成空闲。</text>
+<text x="190" y="475" font-size="14" fill="#1f2937" text-anchor="start">缺点：空闲处零零碎碎，放不下大对象。</text>
+<text x="906" y="411" font-size="13" fill="#5b6472" text-anchor="start">用在</text>
+<text x="906" y="430" font-size="14" fill="#1f2937" text-anchor="start">CMS（JDK 14 已删）</text>
+<text x="906" y="449" font-size="14" fill="#1f2937" text-anchor="start">本仓库的 mjvm</text>
+<text x="40" y="523" font-size="16" fill="#1f2937" text-anchor="start" font-weight="700">标记-整理</text>
+<rect x="190" y="500" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="222" y="500" width="30" height="34" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="254" y="500" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="286" y="500" width="30" height="34" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="318" y="500" width="30" height="34" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="350" y="500" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="382" y="500" width="30" height="34" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="414" y="500" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="446" y="500" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="478" y="500" width="30" height="34" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<path d="M516 517L556 517" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="564" y="500" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="596" y="500" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="628" y="500" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="660" y="500" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="692" y="500" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="724" y="500" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="756" y="500" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="788" y="500" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="820" y="500" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="852" y="500" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="190" y="558" font-size="14" fill="#1f2937" text-anchor="start">活对象挤到一头。没有碎片，也不多占地方。</text>
+<text x="190" y="579" font-size="14" fill="#1f2937" text-anchor="start">缺点：要搬对象、改所有引用，较慢。适合活对象多的老年代。</text>
+<text x="906" y="515" font-size="13" fill="#5b6472" text-anchor="start">用在</text>
+<text x="906" y="534" font-size="14" fill="#1f2937" text-anchor="start">Serial、Parallel</text>
+<text x="906" y="553" font-size="14" fill="#1f2937" text-anchor="start">的老年代</text>
+<text x="40" y="627" font-size="16" fill="#1f2937" text-anchor="start" font-weight="700">复制</text>
+<rect x="190" y="604" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="222" y="604" width="30" height="34" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="254" y="604" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="286" y="604" width="30" height="34" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="318" y="604" width="30" height="34" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="350" y="604" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="382" y="604" width="30" height="34" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="414" y="604" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="446" y="604" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="478" y="604" width="30" height="34" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<path d="M516 621L556 621" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="564" y="604" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="596" y="604" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="628" y="604" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="660" y="604" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="692" y="604" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="724" y="604" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="756" y="604" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="788" y="604" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="820" y="604" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="852" y="604" width="30" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="190" y="662" font-size="14" fill="#1f2937" text-anchor="start">活对象搬到空地，原来那块整个清空。</text>
+<text x="190" y="683" font-size="14" fill="#1f2937" text-anchor="start">好处：没有碎片，分配只要挪指针。</text>
+<text x="190" y="704" font-size="14" fill="#1f2937" text-anchor="start">缺点：要留一块空地。适合活对象少的年轻代。</text>
+<text x="906" y="619" font-size="13" fill="#5b6472" text-anchor="start">用在</text>
+<text x="906" y="638" font-size="14" fill="#1f2937" text-anchor="start">几乎所有年轻代</text>
+<text x="906" y="657" font-size="14" fill="#1f2937" text-anchor="start">G1、ZGC 按区域用</text>
+<rect x="564" y="604" width="318" height="34" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="723" y="626" font-size="14" fill="#5b6472" text-anchor="middle">原来的空间：全空</text>
+<rect x="564" y="642" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="596" y="642" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="628" y="642" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="660" y="642" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<rect x="692" y="642" width="30" height="34" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="732" y="664" font-size="14" fill="#5b6472" text-anchor="start">新空间</text></svg>

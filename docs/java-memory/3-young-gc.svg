@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 886" width="1080" height="886" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,WenQuanYi Zen Hei,sans-serif"><title>年轻代垃圾回收：复制和晋升</title>
+<rect width="1080" height="886" fill="#fff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b91c1c"/></marker><pattern id="d" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f3f4f6"/><path d="M0 0V6" stroke="#b6bcc6" stroke-width="2"/></pattern></defs>
+<text x="40" y="40" font-size="20" fill="#1f2937" text-anchor="start" font-weight="700">年轻代 GC：只搬活的，剩下的整块清空</text>
+<text x="40" y="64" font-size="14" fill="#5b6472" text-anchor="start">数字是 GcDemo 的真实日志。每 50 个 1 KB 数组留下 1 个，其余立刻变成垃圾。</text>
+<rect x="40" y="80" width="22" height="16" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="70" y="93" font-size="13" fill="#1f2937" text-anchor="start">活对象（方块里的数字是年龄）</text>
+<rect x="290" y="80" width="22" height="16" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="320" y="93" font-size="13" fill="#1f2937" text-anchor="start">垃圾</text>
+<text x="40" y="166" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Eden 满了</text>
+<text x="40" y="187" font-size="13" fill="#5b6472" text-anchor="start">第 1 次 GC 前</text>
+<rect x="160" y="140" width="390" height="64" rx="4" fill="#fff" stroke="#1f2937" stroke-width="1.4"/>
+<text x="355.0" y="133" font-size="13" fill="#5b6472" text-anchor="middle">Eden</text>
+<rect x="166" y="160" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="191" y="160" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="216" y="160" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="241" y="160" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="252" y="177" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">0</text>
+<rect x="266" y="160" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="291" y="160" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="316" y="160" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="341" y="160" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="366" y="160" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="377" y="177" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">0</text>
+<rect x="391" y="160" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="416" y="160" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="441" y="160" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="466" y="160" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="477" y="177" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">0</text>
+<rect x="491" y="160" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="516" y="160" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="562" y="140" width="110" height="64" rx="4" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="617.0" y="133" font-size="13" fill="#5b6472" text-anchor="middle">S0（From）</text>
+<rect x="684" y="140" width="110" height="64" rx="4" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="739.0" y="133" font-size="13" fill="#5b6472" text-anchor="middle">S1（To）</text>
+<rect x="806" y="140" width="234" height="64" rx="4" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="923.0" y="133" font-size="13" fill="#5b6472" text-anchor="middle">老年代</text>
+<path d="M355 204L355 222L739 222L739 234" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="547" y="217" font-size="13" fill="#15803d" text-anchor="middle">活的复制到空的幸存区，年龄变 1</text>
+<text x="40" y="284" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">第 1 次 GC 后</text>
+<text x="40" y="305" font-size="13" fill="#5b6472" text-anchor="start">13184K → 328K</text>
+<rect x="160" y="258" width="390" height="64" rx="4" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="355.0" y="251" font-size="13" fill="#5b6472" text-anchor="middle">Eden（整块清空）</text>
+<rect x="562" y="258" width="110" height="64" rx="4" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="617.0" y="251" font-size="13" fill="#5b6472" text-anchor="middle">S0</text>
+<rect x="684" y="258" width="110" height="64" rx="4" fill="#fff" stroke="#1f2937" stroke-width="1.4"/>
+<text x="739.0" y="251" font-size="13" fill="#5b6472" text-anchor="middle">S1</text>
+<rect x="690" y="278" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="701" y="295" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">1</text>
+<rect x="806" y="258" width="234" height="64" rx="4" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="923.0" y="251" font-size="13" fill="#5b6472" text-anchor="middle">老年代</text>
+<text x="40" y="392" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">又满了</text>
+<text x="40" y="413" font-size="13" fill="#5b6472" text-anchor="start">第 2 次 GC 前</text>
+<rect x="160" y="366" width="390" height="64" rx="4" fill="#fff" stroke="#1f2937" stroke-width="1.4"/>
+<text x="355.0" y="359" font-size="13" fill="#5b6472" text-anchor="middle">Eden</text>
+<rect x="166" y="386" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="191" y="386" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="216" y="386" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="241" y="386" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="252" y="403" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">0</text>
+<rect x="266" y="386" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="291" y="386" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="316" y="386" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="341" y="386" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="366" y="386" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="377" y="403" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">0</text>
+<rect x="391" y="386" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="416" y="386" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="441" y="386" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="466" y="386" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="477" y="403" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">0</text>
+<rect x="491" y="386" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="516" y="386" width="22" height="24" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="562" y="366" width="110" height="64" rx="4" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="617.0" y="359" font-size="13" fill="#5b6472" text-anchor="middle">S0（To）</text>
+<rect x="684" y="366" width="110" height="64" rx="4" fill="#fff" stroke="#1f2937" stroke-width="1.4"/>
+<text x="739.0" y="359" font-size="13" fill="#5b6472" text-anchor="middle">S1（From）</text>
+<rect x="690" y="386" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="701" y="403" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">1</text>
+<rect x="806" y="366" width="234" height="64" rx="4" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="923.0" y="359" font-size="13" fill="#5b6472" text-anchor="middle">老年代</text>
+<path d="M355 430L355 448L600 448L600 460" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M739 430L739 448L634 448L634 460" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="478" y="443" font-size="13" fill="#15803d" text-anchor="middle">Eden 和 S1 的活对象都搬到 S0</text>
+<text x="40" y="510" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">第 2 次 GC 后</text>
+<text x="40" y="531" font-size="13" fill="#5b6472" text-anchor="start">13512K → 591K</text>
+<text x="40" y="549" font-size="13" fill="#5b6472" text-anchor="start">年龄 2、年龄 1</text>
+<rect x="160" y="484" width="390" height="64" rx="4" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="355.0" y="477" font-size="13" fill="#5b6472" text-anchor="middle">Eden（整块清空）</text>
+<rect x="562" y="484" width="110" height="64" rx="4" fill="#fff" stroke="#1f2937" stroke-width="1.4"/>
+<text x="617.0" y="477" font-size="13" fill="#5b6472" text-anchor="middle">S0</text>
+<rect x="568" y="504" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="579" y="521" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">2</text>
+<rect x="593" y="504" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="604" y="521" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">1</text>
+<rect x="684" y="484" width="110" height="64" rx="4" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="739.0" y="477" font-size="13" fill="#5b6472" text-anchor="middle">S1（清空）</text>
+<rect x="806" y="484" width="234" height="64" rx="4" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="923.0" y="477" font-size="13" fill="#5b6472" text-anchor="middle">老年代</text>
+<text x="40" y="618" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">第 3 次 GC 后</text>
+<text x="40" y="639" font-size="13" fill="#5b6472" text-anchor="start">13775K → 855K</text>
+<text x="40" y="657" font-size="13" fill="#5b6472" text-anchor="start">幸存区过半了</text>
+<rect x="160" y="592" width="390" height="64" rx="4" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="355.0" y="585" font-size="13" fill="#5b6472" text-anchor="middle">Eden（整块清空）</text>
+<rect x="562" y="592" width="110" height="64" rx="4" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="617.0" y="585" font-size="13" fill="#5b6472" text-anchor="middle">S0（清空）</text>
+<rect x="684" y="592" width="110" height="64" rx="4" fill="#fff" stroke="#1f2937" stroke-width="1.4"/>
+<text x="739.0" y="585" font-size="13" fill="#5b6472" text-anchor="middle">S1</text>
+<rect x="690" y="612" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="701" y="629" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">3</text>
+<rect x="715" y="612" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="726" y="629" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">2</text>
+<rect x="740" y="612" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="751" y="629" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">1</text>
+<rect x="806" y="592" width="234" height="64" rx="4" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="923.0" y="585" font-size="13" fill="#5b6472" text-anchor="middle">老年代</text>
+<path d="M709 656L709 676L920 676L920 690" fill="none" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#r)"/>
+<text x="814" y="671" font-size="13" fill="#b91c1c" text-anchor="middle">年龄到 3 的晋升</text>
+<text x="40" y="740" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">第 4 次 GC 后</text>
+<text x="40" y="761" font-size="13" fill="#5b6472" text-anchor="start">老年代</text>
+<text x="40" y="779" font-size="13" fill="#5b6472" text-anchor="start">1074K → 1401K</text>
+<rect x="160" y="714" width="390" height="64" rx="4" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="355.0" y="707" font-size="13" fill="#5b6472" text-anchor="middle">Eden（整块清空）</text>
+<rect x="562" y="714" width="110" height="64" rx="4" fill="#fff" stroke="#1f2937" stroke-width="1.4"/>
+<text x="617.0" y="707" font-size="13" fill="#5b6472" text-anchor="middle">S0</text>
+<rect x="568" y="734" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="579" y="751" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">3</text>
+<rect x="593" y="734" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="604" y="751" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">2</text>
+<rect x="618" y="734" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="629" y="751" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">1</text>
+<rect x="684" y="714" width="110" height="64" rx="4" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="739.0" y="707" font-size="13" fill="#5b6472" text-anchor="middle">S1（清空）</text>
+<rect x="806" y="714" width="234" height="64" rx="4" fill="#fff" stroke="#1f2937" stroke-width="1.4"/>
+<text x="923.0" y="707" font-size="13" fill="#5b6472" text-anchor="middle">老年代（+327K）</text>
+<rect x="812" y="734" width="22" height="24" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="823" y="751" font-size="13" fill="#15803d" text-anchor="middle" font-weight="700">3</text>
+<text x="40" y="818" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">每次只停 0.35 到 0.47 毫秒：GC 的工作量取决于活对象有多少，和垃圾有多少无关。</text>
+<text x="40" y="843" font-size="14" fill="#1f2937" text-anchor="start">晋升年龄上限是 15。这里第 3 次就定为 3，因为幸存区里的活对象超过了它容量的一半（876 KB &gt; 800 KB）。</text>
+<text x="40" y="866" font-size="13" fill="#5b6472" text-anchor="start">图中只画出几个代表性的方块；启动时老年代已有的 1074K 是 JDK 自带的归档对象，没有画。</text></svg>

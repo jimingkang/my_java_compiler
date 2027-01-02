@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 900" width="1080" height="900" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,WenQuanYi Zen Hei,sans-serif"><title>mjvm 的垃圾回收</title>
+<rect width="1080" height="900" fill="#fff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b91c1c"/></marker><pattern id="d" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f3f4f6"/><path d="M0 0V6" stroke="#b6bcc6" stroke-width="2"/></pattern></defs>
+<text x="40" y="40" font-size="20" fill="#1f2937" text-anchor="start" font-weight="700">mjvm 的一次 GC</text>
+<text x="40" y="74" font-size="17" fill="#1f2937" text-anchor="start" font-weight="700">1 停下所有线程（safepoint.h）</text>
+<rect x="470" y="92" width="300" height="196" rx="4" fill="#fdf2f2" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="620" y="110" font-size="13" fill="#b91c1c" text-anchor="middle" font-weight="700">所有线程都停着</text>
+<text x="40" y="142" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">线程 A</text>
+<text x="40" y="198" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">线程 B</text>
+<text x="40" y="254" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">线程 C</text>
+<rect x="130" y="120" width="200" height="34" rx="3" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="230.0" y="142" font-size="13" fill="#1f2937" text-anchor="middle">执行字节码</text>
+<rect x="332" y="120" width="136" height="34" rx="3" fill="#fdecc8" stroke="#b45309" stroke-width="1.4"/>
+<text x="400.0" y="142" font-size="13" fill="#1f2937" text-anchor="middle">堆满，要求 GC</text>
+<rect x="470" y="120" width="300" height="34" rx="3" fill="#fde2e2" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="620.0" y="142" font-size="13" fill="#1f2937" text-anchor="middle">标记、清除</text>
+<rect x="772" y="120" width="268" height="34" rx="3" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="906.0" y="142" font-size="13" fill="#1f2937" text-anchor="middle">拿到内存，继续</text>
+<rect x="130" y="176" width="270" height="34" rx="3" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="265.0" y="198" font-size="13" fill="#1f2937" text-anchor="middle">执行字节码</text>
+<rect x="402" y="176" width="66" height="34" rx="3" fill="#fdecc8" stroke="#b45309" stroke-width="1.4"/>
+<text x="435.0" y="198" font-size="13" fill="#1f2937" text-anchor="middle">发现</text>
+<rect x="470" y="176" width="300" height="34" rx="3" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="620.0" y="198" font-size="13" fill="#1f2937" text-anchor="middle">停在安全点</text>
+<rect x="772" y="176" width="268" height="34" rx="3" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="906.0" y="198" font-size="13" fill="#1f2937" text-anchor="middle">继续执行</text>
+<rect x="130" y="232" width="490" height="34" rx="3" fill="#eef0f3" stroke="#6b7280" stroke-width="1.4"/>
+<text x="375.0" y="254" font-size="13" fill="#1f2937" text-anchor="middle">在内核里睡觉（等锁、sleep），本来就不碰堆</text>
+<rect x="622" y="232" width="148" height="34" rx="3" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="696.0" y="254" font-size="13" fill="#1f2937" text-anchor="middle">醒了也先等</text>
+<rect x="772" y="232" width="268" height="34" rx="3" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="906.0" y="254" font-size="13" fill="#1f2937" text-anchor="middle">继续执行</text>
+<text x="40" y="312" font-size="14" fill="#1f2937" text-anchor="start">B 在每条字节码之前看一眼 gc_request，所以最多再执行一条就停。停之前把寄存器和 sp 存好，GC 才能看它的栈。</text>
+<text x="40" y="364" font-size="17" fill="#1f2937" text-anchor="start" font-weight="700">2 标记：从 GC Root 出发（gc.h 的 mark_roots、drain）</text>
+<rect x="40" y="382" width="300" height="150" rx="4" fill="#fdecc8" stroke="#b45309" stroke-width="1.4"/>
+<text x="56" y="406" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">GC Root</text>
+<rect x="56" y="416" width="268" height="32" rx="4" fill="#fff" stroke="#b45309" stroke-width="1.4"/>
+<text x="68" y="437" font-size="14" fill="#1f2937" text-anchor="start">每个线程的寄存器和整段 C 栈</text>
+<rect x="56" y="454" width="268" height="32" rx="4" fill="#fff" stroke="#b45309" stroke-width="1.4"/>
+<text x="68" y="475" font-size="14" fill="#1f2937" text-anchor="start">静态字段</text>
+<rect x="56" y="492" width="268" height="32" rx="4" fill="#fff" stroke="#b45309" stroke-width="1.4"/>
+<text x="68" y="513" font-size="14" fill="#1f2937" text-anchor="start">字符串常量池</text>
+<text x="370" y="406" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">扫描栈：保守</text>
+<text x="370" y="428" font-size="14" fill="#1f2937" text-anchor="start">C 栈上的 8 个字节分不清是整数还是指针。只要落在某个对象里，</text>
+<text x="370" y="448" font-size="14" fill="#1f2937" text-anchor="start">就当它是引用。可能多留垃圾，但不会错杀活对象。</text>
+<text x="370" y="482" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">扫描对象：精确</text>
+<text x="370" y="504" font-size="14" fill="#1f2937" text-anchor="start">对象知道自己的类，类知道哪些字段是引用，只看那些字段。</text>
+<text x="370" y="524" font-size="14" fill="#1f2937" text-anchor="start">标过的不再进栈，所以循环引用不会绕圈。</text>
+<text x="40" y="584" font-size="17" fill="#1f2937" text-anchor="start" font-weight="700">3 清除：没标记的连成空闲链表（sweep）</text>
+<text x="40" y="630" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">标记完</text>
+<rect x="184" y="602" width="71" height="44" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="219.5" y="630" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="700">A</text>
+<rect x="255" y="602" width="142" height="44" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="397" y="602" width="71" height="44" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="432.5" y="630" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="700">B</text>
+<rect x="468" y="602" width="71" height="44" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="539" y="602" width="71" height="44" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="610" y="602" width="142" height="44" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="681.0" y="630" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="700">C</text>
+<rect x="752" y="602" width="71" height="44" rx="2" fill="url(#d)" stroke="#9aa3af" stroke-width="1.4"/>
+<rect x="823" y="602" width="213" height="44" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="929.5" y="630" font-size="13" fill="#5b6472" text-anchor="middle">空闲</text>
+<text x="40" y="668" font-size="13" fill="#5b6472" text-anchor="start" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">start_bits</text>
+<text x="219" y="668" font-size="13" fill="#15803d" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="700">1</text>
+<text x="290" y="668" font-size="13" fill="#15803d" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="700">1</text>
+<text x="361" y="668" font-size="13" fill="#9aa3af" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">0</text>
+<text x="432" y="668" font-size="13" fill="#15803d" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="700">1</text>
+<text x="503" y="668" font-size="13" fill="#15803d" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="700">1</text>
+<text x="574" y="668" font-size="13" fill="#15803d" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="700">1</text>
+<text x="645" y="668" font-size="13" fill="#15803d" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="700">1</text>
+<text x="716" y="668" font-size="13" fill="#9aa3af" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">0</text>
+<text x="787" y="668" font-size="13" fill="#15803d" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="700">1</text>
+<text x="858" y="668" font-size="13" fill="#9aa3af" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">0</text>
+<text x="929" y="668" font-size="13" fill="#9aa3af" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">0</text>
+<text x="1000" y="668" font-size="13" fill="#9aa3af" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">0</text>
+<text x="40" y="690" font-size="13" fill="#5b6472" text-anchor="start" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">mark_bits</text>
+<text x="219" y="690" font-size="13" fill="#15803d" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="700">1</text>
+<text x="290" y="690" font-size="13" fill="#9aa3af" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">0</text>
+<text x="361" y="690" font-size="13" fill="#9aa3af" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">0</text>
+<text x="432" y="690" font-size="13" fill="#15803d" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="700">1</text>
+<text x="503" y="690" font-size="13" fill="#9aa3af" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">0</text>
+<text x="574" y="690" font-size="13" fill="#9aa3af" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">0</text>
+<text x="645" y="690" font-size="13" fill="#15803d" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="700">1</text>
+<text x="716" y="690" font-size="13" fill="#9aa3af" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">0</text>
+<text x="787" y="690" font-size="13" fill="#9aa3af" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">0</text>
+<text x="858" y="690" font-size="13" fill="#9aa3af" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">0</text>
+<text x="929" y="690" font-size="13" fill="#9aa3af" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">0</text>
+<text x="1000" y="690" font-size="13" fill="#9aa3af" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">0</text>
+<text x="40" y="748" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">清除后</text>
+<rect x="184" y="720" width="71" height="44" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="219.5" y="748" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="700">A</text>
+<rect x="255" y="720" width="142" height="44" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="326.0" y="748" font-size="13" fill="#5b6472" text-anchor="middle">空闲</text>
+<rect x="397" y="720" width="71" height="44" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="432.5" y="748" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="700">B</text>
+<rect x="468" y="720" width="142" height="44" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="539.0" y="748" font-size="13" fill="#5b6472" text-anchor="middle">空闲，两块合一</text>
+<rect x="610" y="720" width="142" height="44" rx="2" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="681.0" y="748" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="700">C</text>
+<rect x="752" y="720" width="284" height="44" rx="2" fill="#fff" stroke="#9aa3af" stroke-width="1.4"/>
+<text x="894.0" y="748" font-size="13" fill="#5b6472" text-anchor="middle">空闲</text>
+<text x="40" y="796" font-size="13" fill="#5b6472" text-anchor="start" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">free_list</text>
+<path d="M120 792L326.0 792L326.0 767" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M356.0 764L356.0 782L539.0 782L539.0 767" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M569.0 764L569.0 782L894.0 782L894.0 767" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="40" y="832" font-size="14" fill="#1f2937" text-anchor="start">start_bits 记“这里是一个对象的开头”，mark_bits 记“这次走到了”。有 1 没 1，就是垃圾。</text>
+<text x="40" y="855" font-size="14" fill="#1f2937" text-anchor="start">活对象 A、B、C 的地址都没变。链表节点就写在空闲内存自己身上，不另占地方。</text>
+<text x="40" y="878" font-size="14" fill="#1f2937" text-anchor="start">下次 new 从链表里找第一个够大的洞，切下前面一段。</text></svg>
