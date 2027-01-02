@@ -1,0 +1,100 @@
+> !true || true
+tokens:
+  BangToken '!'
+  TrueKeyword 'true'
+  PipePipeToken '||'
+  TrueKeyword 'true'
+语法树:
+  └──BinaryExpression
+     ├──UnaryExpression
+     │  ├──BangToken !
+     │  └──LiteralExpression
+     │     └──TrueKeyword true
+     ├──PipePipeToken ||
+     └──LiteralExpression
+        └──TrueKeyword true
+绑定树:
+  └──LogicalOr : Boolean
+     ├──LogicalNegation : Boolean
+     │  └──true : Boolean
+     └──true : Boolean
+结果: true
+
+> true || true && false
+tokens:
+  TrueKeyword 'true'
+  PipePipeToken '||'
+  TrueKeyword 'true'
+  AmpersandAmpersandToken '&&'
+  FalseKeyword 'false'
+语法树:
+  └──BinaryExpression
+     ├──LiteralExpression
+     │  └──TrueKeyword true
+     ├──PipePipeToken ||
+     └──BinaryExpression
+        ├──LiteralExpression
+        │  └──TrueKeyword true
+        ├──AmpersandAmpersandToken &&
+        └──LiteralExpression
+           └──FalseKeyword false
+绑定树:
+  └──LogicalOr : Boolean
+     ├──true : Boolean
+     └──LogicalAnd : Boolean
+        ├──true : Boolean
+        └──false : Boolean
+结果: true
+
+> !(true && false)
+tokens:
+  BangToken '!'
+  OpenParenthesisToken '('
+  TrueKeyword 'true'
+  AmpersandAmpersandToken '&&'
+  FalseKeyword 'false'
+  CloseParenthesisToken ')'
+语法树:
+  └──UnaryExpression
+     ├──BangToken !
+     └──ParenthesizedExpression
+        ├──OpenParenthesisToken (
+        ├──BinaryExpression
+        │  ├──LiteralExpression
+        │  │  └──TrueKeyword true
+        │  ├──AmpersandAmpersandToken &&
+        │  └──LiteralExpression
+        │     └──FalseKeyword false
+        └──CloseParenthesisToken )
+绑定树:
+  └──LogicalNegation : Boolean
+     └──LogicalAnd : Boolean
+        ├──true : Boolean
+        └──false : Boolean
+结果: true
+
+> !1
+tokens:
+  BangToken '!'
+  NumberToken '1'
+语法树:
+  └──UnaryExpression
+     ├──BangToken !
+     └──LiteralExpression
+        └──NumberToken 1
+错误: Unary operator '!' is not defined for type Integer.
+
+> 1 && true
+tokens:
+  NumberToken '1'
+  AmpersandAmpersandToken '&&'
+  TrueKeyword 'true'
+语法树:
+  └──BinaryExpression
+     ├──LiteralExpression
+     │  └──NumberToken 1
+     ├──AmpersandAmpersandToken &&
+     └──LiteralExpression
+        └──TrueKeyword true
+错误: Binary operator '&&' is not defined for types Integer and Boolean.
+

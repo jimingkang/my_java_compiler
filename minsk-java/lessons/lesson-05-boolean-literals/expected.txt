@@ -1,0 +1,44 @@
+> true
+tokens:
+  TrueKeyword 'true'
+语法树:
+  └──LiteralExpression
+     └──TrueKeyword true
+绑定树:
+  └──true : Boolean
+结果: true
+
+> 1 + true
+tokens:
+  NumberToken '1'
+  PlusToken '+'
+  TrueKeyword 'true'
+语法树:
+  └──BinaryExpression
+     ├──LiteralExpression
+     │  └──NumberToken 1
+     ├──PlusToken +
+     └──LiteralExpression
+        └──TrueKeyword true
+错误: Binary operator '+' is not defined for types Integer and Boolean.
+
+> -false
+tokens:
+  MinusToken '-'
+  FalseKeyword 'false'
+语法树:
+  └──UnaryExpression
+     ├──MinusToken -
+     └──LiteralExpression
+        └──FalseKeyword false
+错误: Unary operator '-' is not defined for type Boolean.
+
+> hello
+tokens:
+  IdentifierToken 'hello'
+语法树:
+  └──LiteralExpression
+     └──NumberToken
+错误: ERROR: Unexpected token <IdentifierToken>, expected <NumberToken>.
+错误: ERROR: Unexpected token <IdentifierToken>, expected <EndOfFileToken>.
+

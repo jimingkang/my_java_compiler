@@ -57,6 +57,8 @@ echo "12 3.14 .5 1e10" | java -cp out Main
 
 **另一种讲法：Minsk 为什么不从六条规则开始，它和本仓库的思路差在哪里：见 [docs/Minsk对比.md](docs/Minsk对比.md)**
 
+**按 Minsk 的提交分课：token → 表达式树 → bind，以及加 `!` `&&` `==` 时每层改哪里：见 [minsk-java/lessons/](minsk-java/lessons/)**
+
 **JVM 怎样运行编译出来的 class（方法区、堆、常量池、main 的执行、线程到操作系统）：代码见 [mjvm/](mjvm/)，讲解见 [docs/mjvm-JVM内存区与多线程.md](docs/mjvm-JVM内存区与多线程.md)**
 
 **Java 进程的内存分布、对象分配和垃圾回收（6 张图，以及 mjvm 里自己实现的 GC）：[docs/Java进程内存与垃圾回收.md](docs/Java进程内存与垃圾回收.md)**

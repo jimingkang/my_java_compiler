@@ -1,0 +1,121 @@
+> 1 + 2 == 3
+tokens:
+  NumberToken '1'
+  PlusToken '+'
+  NumberToken '2'
+  EqualsEqualsToken '=='
+  NumberToken '3'
+语法树:
+  └──BinaryExpression
+     ├──BinaryExpression
+     │  ├──LiteralExpression
+     │  │  └──NumberToken 1
+     │  ├──PlusToken +
+     │  └──LiteralExpression
+     │     └──NumberToken 2
+     ├──EqualsEqualsToken ==
+     └──LiteralExpression
+        └──NumberToken 3
+绑定树:
+  └──Equals : Boolean
+     ├──Addition : Integer
+     │  ├──1 : Integer
+     │  └──2 : Integer
+     └──3 : Integer
+结果: true
+
+> 1 == 1 && 2 != 3
+tokens:
+  NumberToken '1'
+  EqualsEqualsToken '=='
+  NumberToken '1'
+  AmpersandAmpersandToken '&&'
+  NumberToken '2'
+  BangEqualsToken '!='
+  NumberToken '3'
+语法树:
+  └──BinaryExpression
+     ├──BinaryExpression
+     │  ├──LiteralExpression
+     │  │  └──NumberToken 1
+     │  ├──EqualsEqualsToken ==
+     │  └──LiteralExpression
+     │     └──NumberToken 1
+     ├──AmpersandAmpersandToken &&
+     └──BinaryExpression
+        ├──LiteralExpression
+        │  └──NumberToken 2
+        ├──BangEqualsToken !=
+        └──LiteralExpression
+           └──NumberToken 3
+绑定树:
+  └──LogicalAnd : Boolean
+     ├──Equals : Boolean
+     │  ├──1 : Integer
+     │  └──1 : Integer
+     └──NotEquals : Boolean
+        ├──2 : Integer
+        └──3 : Integer
+结果: true
+
+> true == !false
+tokens:
+  TrueKeyword 'true'
+  EqualsEqualsToken '=='
+  BangToken '!'
+  FalseKeyword 'false'
+语法树:
+  └──BinaryExpression
+     ├──LiteralExpression
+     │  └──TrueKeyword true
+     ├──EqualsEqualsToken ==
+     └──UnaryExpression
+        ├──BangToken !
+        └──LiteralExpression
+           └──FalseKeyword false
+绑定树:
+  └──Equals : Boolean
+     ├──true : Boolean
+     └──LogicalNegation : Boolean
+        └──false : Boolean
+结果: true
+
+> (1 == 2) + 3
+tokens:
+  OpenParenthesisToken '('
+  NumberToken '1'
+  EqualsEqualsToken '=='
+  NumberToken '2'
+  CloseParenthesisToken ')'
+  PlusToken '+'
+  NumberToken '3'
+语法树:
+  └──BinaryExpression
+     ├──ParenthesizedExpression
+     │  ├──OpenParenthesisToken (
+     │  ├──BinaryExpression
+     │  │  ├──LiteralExpression
+     │  │  │  └──NumberToken 1
+     │  │  ├──EqualsEqualsToken ==
+     │  │  └──LiteralExpression
+     │  │     └──NumberToken 2
+     │  └──CloseParenthesisToken )
+     ├──PlusToken +
+     └──LiteralExpression
+        └──NumberToken 3
+错误: Binary operator '+' is not defined for types Boolean and Integer.
+
+> 1 == true
+tokens:
+  NumberToken '1'
+  EqualsEqualsToken '=='
+  TrueKeyword 'true'
+语法树:
+  └──BinaryExpression
+     ├──LiteralExpression
+     │  └──NumberToken 1
+     ├──EqualsEqualsToken ==
+     └──LiteralExpression
+        └──TrueKeyword true
+错误: Binary operator '==' is not defined for types Integer and Boolean.
+
