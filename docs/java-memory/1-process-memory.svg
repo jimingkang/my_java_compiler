@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 807" width="1080" height="807" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,WenQuanYi Zen Hei,sans-serif"><title>Java 进程的内存分布</title>
+<rect width="1080" height="807" fill="#fff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b91c1c"/></marker><pattern id="d" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f3f4f6"/><path d="M0 0V6" stroke="#b6bcc6" stroke-width="2"/></pattern></defs>
+<text x="40" y="40" font-size="20" fill="#1f2937" text-anchor="start" font-weight="700">一个 Java 进程的虚拟内存（实测：JDK 21，-Xmx64m，Serial GC）</text>
+<text x="40" y="64" font-size="14" fill="#5b6472" text-anchor="start">按地址从高到低，高度不按比例。虚线框：只预留了地址，用到多少才占多少物理内存。</text>
+<text x="40" y="94" font-size="13" fill="#5b6472" text-anchor="start">起始地址</text>
+<text x="210" y="94" font-size="13" fill="#5b6472" text-anchor="start">这段内存是什么</text>
+<text x="590" y="94" font-size="13" fill="#5b6472" text-anchor="start">里面放什么</text>
+<text x="1040" y="94" font-size="13" fill="#5b6472" text-anchor="end">谁使用</text>
+<text x="40" y="134.0" font-size="13" fill="#5b6472" text-anchor="start" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">7ffeabc9d000</text>
+<rect x="200" y="106" width="370" height="46" rx="4" fill="#eef0f3" stroke="#6b7280" stroke-width="1.4"/>
+<text x="214" y="134.0" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">进程初始线程的栈</text>
+<text x="558" y="134.0" font-size="13" fill="#5b6472" text-anchor="end">152 KB</text>
+<text x="590" y="134.0" font-size="14" fill="#1f2937" text-anchor="start">java 启动器，建好 JVM 后只是等着</text>
+<text x="1040" y="134.0" font-size="14" fill="#5b6472" text-anchor="end">启动器</text>
+<text x="40" y="187.0" font-size="13" fill="#5b6472" text-anchor="start" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">7f42f2600000</text>
+<rect x="200" y="159" width="370" height="46" rx="4" fill="#eef0f3" stroke="#6b7280" stroke-width="1.4"/>
+<text x="214" y="187.0" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">libjvm.so</text>
+<text x="558" y="187.0" font-size="13" fill="#5b6472" text-anchor="end">约 21 MB</text>
+<text x="590" y="187.0" font-size="14" fill="#1f2937" text-anchor="start">JVM 自己的程序：解释器、JIT 编译器、GC</text>
+<text x="1040" y="187.0" font-size="14" fill="#5b6472" text-anchor="end">共享</text>
+<text x="40" y="248.0" font-size="13" fill="#5b6472" text-anchor="start" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">7f42f2500000</text>
+<rect x="200" y="212" width="370" height="62" rx="4" fill="#fdecc8" stroke="#b45309" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="214" y="248.0" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Java 线程的栈，每个线程一段</text>
+<text x="558" y="248.0" font-size="13" fill="#5b6472" text-anchor="end">各约 1 MB</text>
+<text x="590" y="248.0" font-size="14" fill="#1f2937" text-anchor="start">栈帧：局部变量表、操作数栈、返回地址</text>
+<text x="1040" y="248.0" font-size="14" fill="#b45309" text-anchor="end">线程私有</text>
+<text x="40" y="309.0" font-size="13" fill="#5b6472" text-anchor="start" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">7f42ec000000</text>
+<rect x="200" y="281" width="370" height="46" rx="4" fill="#eef0f3" stroke="#6b7280" stroke-width="1.4"/>
+<text x="214" y="309.0" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">JVM 的本地内存（malloc）</text>
+<text x="558" y="309.0" font-size="13" fill="#5b6472" text-anchor="end">几 MB</text>
+<text x="590" y="309.0" font-size="14" fill="#1f2937" text-anchor="start">JVM 内部的 C++ 对象：线程、符号表、GC 数据</text>
+<text x="1040" y="309.0" font-size="14" fill="#5b6472" text-anchor="end">共享</text>
+<text x="40" y="362.0" font-size="13" fill="#5b6472" text-anchor="start" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">7f42e3800000</text>
+<rect x="200" y="334" width="370" height="46" rx="4" fill="#eef0f3" stroke="#6b7280" stroke-width="1.4"/>
+<text x="214" y="362.0" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">lib/modules 文件映射</text>
+<text x="558" y="362.0" font-size="13" fill="#5b6472" text-anchor="end">135 MB</text>
+<text x="590" y="362.0" font-size="14" fill="#1f2937" text-anchor="start">JDK 自带类库的 .class 内容</text>
+<text x="1040" y="362.0" font-size="14" fill="#5b6472" text-anchor="end">共享</text>
+<text x="40" y="419.0" font-size="13" fill="#5b6472" text-anchor="start" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">7f42d4800000</text>
+<rect x="200" y="387" width="370" height="54" rx="4" fill="#ebe4fd" stroke="#6d28d9" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="214" y="419.0" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">代码缓存</text>
+<text x="558" y="419.0" font-size="13" fill="#5b6472" text-anchor="end">预留 240 MB</text>
+<text x="590" y="419.0" font-size="14" fill="#1f2937" text-anchor="start">JIT 编译出来的机器码</text>
+<text x="1040" y="419.0" font-size="14" fill="#5b6472" text-anchor="end">共享</text>
+<text x="40" y="484.0" font-size="13" fill="#5b6472" text-anchor="start" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">7f4294000000</text>
+<rect x="200" y="448" width="370" height="62" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="214" y="484.0" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">元空间（方法区）：类结构</text>
+<text x="558" y="484.0" font-size="13" fill="#5b6472" text-anchor="end">预留 1 GB</text>
+<text x="590" y="484.0" font-size="14" fill="#1f2937" text-anchor="start">每个类的字段表、vtable；方法、字节码和常量池</text>
+<text x="1040" y="484.0" font-size="14" fill="#5b6472" text-anchor="end">共享</text>
+<text x="40" y="545.0" font-size="13" fill="#5b6472" text-anchor="start" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">7f4293000000</text>
+<rect x="200" y="517" width="370" height="46" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+<text x="214" y="545.0" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">CDS 归档（方法区）</text>
+<text x="558" y="545.0" font-size="13" fill="#5b6472" text-anchor="end">12.6 MB</text>
+<text x="590" y="545.0" font-size="14" fill="#1f2937" text-anchor="start">提前解析好的 JDK 常用类，启动更快</text>
+<text x="1040" y="545.0" font-size="14" fill="#5b6472" text-anchor="end">共享</text>
+<text x="40" y="598.0" font-size="13" fill="#5b6472" text-anchor="start" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">5588b102e000</text>
+<rect x="200" y="570" width="370" height="46" rx="4" fill="#eef0f3" stroke="#6b7280" stroke-width="1.4"/>
+<text x="214" y="598.0" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">bin/java 和它的 brk 堆</text>
+<text x="558" y="598.0" font-size="13" fill="#5b6472" text-anchor="end">不到 1 MB</text>
+<text x="590" y="598.0" font-size="14" fill="#1f2937" text-anchor="start">启动器的程序和少量数据</text>
+<text x="1040" y="598.0" font-size="14" fill="#5b6472" text-anchor="end">启动器</text>
+<text x="385" y="634" font-size="13" fill="#5b6472" text-anchor="middle">…… 大片没有使用的地址 ……</text>
+<text x="40" y="667" font-size="13" fill="#5b6472" text-anchor="start" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">100000000（末尾）</text>
+<text x="40" y="739" font-size="13" fill="#5b6472" text-anchor="start" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">0fd000000</text>
+<text x="40" y="781" font-size="13" fill="#5b6472" text-anchor="start" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">0fc000000</text>
+<rect x="200" y="647" width="370" height="138" rx="4" fill="#d9f2e3" stroke="#15803d" stroke-width="2.4"/>
+<text x="214" y="667" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Java 堆</text>
+<text x="558" y="667" font-size="13" fill="#5b6472" text-anchor="end">64 MB（-Xmx）</text>
+<rect x="212" y="677" width="346" height="50" rx="4" fill="#fff" stroke="#15803d" stroke-width="1.4"/>
+<text x="226" y="707" font-size="14" fill="#1f2937" text-anchor="start">老年代 Old</text>
+<text x="546" y="707" font-size="13" fill="#5b6472" text-anchor="end">48 MB</text>
+<rect x="212" y="735" width="226" height="40" rx="4" fill="#fff" stroke="#15803d" stroke-width="1.4"/>
+<text x="226" y="760" font-size="14" fill="#1f2937" text-anchor="start">Eden 12.9 MB</text>
+<rect x="442" y="735" width="56" height="40" rx="4" fill="#fff" stroke="#15803d" stroke-width="1.4"/>
+<text x="470" y="760" font-size="13" fill="#1f2937" text-anchor="middle">From</text>
+<rect x="502" y="735" width="56" height="40" rx="4" fill="#fff" stroke="#15803d" stroke-width="1.4"/>
+<text x="530" y="760" font-size="13" fill="#1f2937" text-anchor="middle">To</text>
+<text x="590" y="667" font-size="14" fill="#1f2937" text-anchor="start" font-weight="700">所有 new 出来的对象和数组</text>
+<text x="1040" y="667" font-size="14" fill="#5b6472" text-anchor="end">共享</text>
+<text x="590" y="693" font-size="14" fill="#1f2937" text-anchor="start">GC 只管这一块。</text>
+<text x="590" y="719" font-size="14" fill="#1f2937" text-anchor="start">静态字段的值也在这里（跟着 Class 对象）。</text>
+<text x="590" y="745" font-size="14" fill="#1f2937" text-anchor="start">下面一行合起来是年轻代：新对象先放 Eden。</text>
+<text x="590" y="771" font-size="14" fill="#1f2937" text-anchor="start">From 和 To 是两个幸存区，各 1.6 MB。</text></svg>

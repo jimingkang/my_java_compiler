@@ -1,6 +1,6 @@
 # mjvm：JVM 的内存区、class 加载、main 的执行，以及线程怎样落到 xv6
 
-代码在 [`mjvm/`](../mjvm/)。它是一个约 2200 行的 C 程序，能运行真 `javac --release 8` 编译出来的 `.class`，原本写给 xv6-aarch64。
+代码在 [`mjvm/`](../mjvm/)。它是一个约 3000 行的 C 程序，能运行真 `javac --release 8` 编译出来的 `.class`，原本写给 xv6-aarch64。
 
 文中的输出都是实际运行得到的：第 1 到 5 节用 `Areas.java`，第 6 节用 `Handoff.java`。标着“xv6”的是在 QEMU（raspi3b，4 核）里的 xv6 上跑的。想自己看：
 
@@ -26,21 +26,25 @@ JVM 规范把运行时内存分成几块。按“谁能看到”来记最清楚�
 | Java 栈 | 每个线程一个 | 栈帧：局部变量表 + 操作数栈 | `invoke()` 里的两个 C 局部数组 |
 | pc | 每个线程一个 | 当前执行到哪条字节码 | `invoke()` 里的局部变量 `pc` |
 
-**规范只规定这些区的作用，不规定它们在内存里怎么摆。** mjvm 选了最简单的摆法：类、对象、线程栈都从同一个分配器 `vm_alloc()` 里依次切出来，并不是几块分开的内存。所以在 mjvm 里，“方法区”和“堆”是按**内容**区分的，不是按地址区分的。
+**规范只规定这些区的作用，不规定它们在内存里怎么摆。** mjvm 分成两块：对象和数组在一整块 Java 堆里，由 GC 管；类、常量池、线程栈都从 `vm_alloc()` 里依次切出来，只增不减。所以“方法区”和“栈”是按**内容**区分的，不是按地址区分的。
 
 这是 xv6 上运行 `Areas` 时的真实地址：
 
 ```
-0x000000  mjvm 程序自己的代码（thread_main 在 0x8ac0）
-0x018000  ┌ vm_alloc 向内核要的第一块 1 MB
-          │ 0x018000  Class java/lang/Object      方法区
-          │ 0x01db60  Class Areas                 方法区
-          │ 0x01dc10  Areas 的常量池              方法区
+0x000000  mjvm 程序自己的代码
+0x01a000  ┌ Java 堆，8 MB（-Xmx）                 堆
+          │ 0x01a0a0  Box 对象
+          │ 0x01a0c0  int[4]
+          │ 0x01a0f0  String "value"
+0x81a000  ├ GC 的标记栈，2 MB                     GC 自己用
+0xa1a010  ├ vm_alloc 要的第一块 1 MB
+          │ 0xa1a010  GC 的两张位图               GC 自己用
+          │ 0xa3a030  Class java/lang/Object      方法区
+          │ 0xa400d0  Class Areas                 方法区
+          │ 0xa40190  Areas 的常量池              方法区
           │ 之后 512 KB 是 main 线程的栈          栈
-          │ 0x09e470  Class Box                   方法区（执行到 new Box 才加载）
-          │ 0x09e990  Box 对象                    堆
-          │ 0x09eb30  String "value"              堆
-0x118000  ├ Areas.class、Box.class 的文件内容     字节码就留在这里，不拷贝
+          │ 0xac0a00  Class Box                   方法区（执行到 new Box 才加载）
+0xb1a010  ├ Areas.class、Box.class 的文件内容     字节码就留在这里，不拷贝
           └
 ```
 
@@ -69,12 +73,12 @@ typedef struct Class {
 `-areas` 在退出时把它打印出来：
 
 ```
-class Box  Class@0x9e470  super=java/lang/Object  mirror=0x9e970
-  常量池 cp@0x9e520  21 项（Utf8 13 项），符号引用和字符串 5 项，已解析 5 项
+class Box  Class@0xac0a00  super=java/lang/Object  mirror=0xac0f20
+  常量池 cp@0xac0ac0  21 项（Utf8 13 项），符号引用和字符串 5 项，已解析 5 项
   静态字段 made:I  statics[0] = 1
   实例字段 value:I  对象里的第 0 槽
-  方法 <init>(I)V  code@0x11830b 18 字节  stack=2 locals=2
-  方法 add(I)V  code@0x11834f 11 字节  stack=3 locals=2  vtable[8]
+  方法 <init>(I)V  code@0xb1a31b 18 字节  stack=2 locals=2
+  方法 add(I)V  code@0xb1a35f 11 字节  stack=3 locals=2  vtable[8]
 ```
 
 三点值得看：
@@ -124,15 +128,15 @@ e->resolved = f;                           // 记住（真代码用 store-releas
 解析时 `-areas` 打印：
 
 ```
-[resolve] main: Box #8 Class Box  -> 0x9e470
-[resolve] main: Box #7 Fieldref Box.value:I  -> 0x9e778
-[resolve] main: Areas #25 String value  -> 0x9eb30
+[resolve] main: Box #8 Class Box  -> 0xac0a00
+[resolve] main: Box #7 Fieldref Box.value:I  -> 0xac0d18
+[resolve] main: Areas #25 String value  -> 0x1a0f0
 ```
 
 两个现象：
 
 - **用到才解析。** `Areas` 有 13 项符号引用和字符串，只解析了 10 项。没解析的是 `#1`、`#2`（`Areas` 的构造方法要用，但没人 `new Areas()`）和 `#34`。
-- **常量池是每个类私有的。** `Box.value` 在 `Box` 里是 `#7`，在 `Areas` 里是 `#15`，各自解析一次，得到同一个地址 `0x9e778`。
+- **常量池是每个类私有的。** `Box.value` 在 `Box` 里是 `#7`，在 `Areas` 里是 `#15`，各自解析一次，得到同一个地址 `0xac0d18`。
 
 ### 和“字符串常量池”不是一回事
 
@@ -162,9 +166,9 @@ typedef struct Object {
 `new Box(40)` 之后：
 
 ```
-栈帧 locals[1]          堆 0x9e990                     方法区 0x9e470
+栈帧 locals[1]          堆 0x1a0a0                     方法区 0xac0a00
 ┌──────────┐           ┌──────────────────┐           ┌──────────────┐
-│ 0x9e990  │ ────────▶ │ cls   = 0x9e470  │ ────────▶ │ Class Box    │
+│ 0x1a0a0  │ ────────▶ │ cls   = 0xac0a00 │ ────────▶ │ Class Box    │
 └──────────┘           │ lock  = 0        │           │ statics, 方法│
  引用在栈上             │ 槽 0  = 40        │           │ vtable, 常量池│
                        └──────────────────┘           └──────────────┘
@@ -173,19 +177,20 @@ typedef struct Object {
 
 `Box a = new Box(40)` 这一行就用到了三个区：引用 `a` 在**栈**上，对象在**堆**里，对象的类在**方法区**。
 
-**分配**只是把指针往后挪（`vm_alloc()`）：
+**分配**是从空闲链表里找一个够大的洞，切下前面一段（`gc_alloc()`）：
 
 ```c
-spin_lock(&heap_lock);            // 所有线程共用一个堆，要加锁
-if(heap_cur + size > heap_end) heap_cur = plat_chunk(1 MB);   // xv6 上是 sbrk
-p = heap_cur;  heap_cur += size;
-spin_unlock(&heap_lock);
-memset(p, 0, size);               // 所以字段默认是 0 / null / false
+spin_lock(&jheap_lock);           // 所有线程共用一个堆，要加锁
+o = take_hole(size);              // 第一个够大的洞
+spin_unlock(&jheap_lock);
+if(!o) collect(t, ...);           // 没有就先做一次 GC，再试
+memset(o, 0, size);               // 所以字段默认是 0 / null / false
+o->cls = c;
 ```
 
-**mjvm 没有垃圾回收。** 内存只增不减，用完就报 `OutOfMemoryError`。真 JVM 的堆要分代、分区，主要就是为了回收，这里完全看不到。
+**垃圾回收**是标记-清除。进程内存的全貌、分配和 GC 的原理与实现，见[《Java 进程的内存、对象分配和垃圾回收》](Java进程内存与垃圾回收.md)。
 
-`-areas` 的统计还能看出另一件事：这个小程序一共用了 538 KB，其中 512 KB 是一个线程的栈。
+`-areas` 的统计还能看出另一件事：这个小程序的对象一共只有 304 字节，一个线程的栈却有 512 KB。
 
 ---
 
@@ -197,6 +202,7 @@ memset(p, 0, size);               // 所以字段默认是 0 / null / false
 
 ```
 main()                                         C 程序入口
+ ├ gc_init()              要来 Java 堆和 GC 的位图
  ├ define_builtins()      用 C 建好 Object、String、Thread、System 等内置类
  ├ 建一个名叫 "main" 的 java.lang.Thread 对象
  ├ load_class("Areas")    读文件、解析、链接
@@ -292,7 +298,7 @@ mjvm 从 `vm_alloc` 拿 512 KB 当栈，建一个初值为 0 的信号量，然�
 
 **JVM 的“共享”和“私有”就来自这里。** 页表是同一张，所以一个线程 `new` 的对象，别的线程用同一个地址就能读到，方法区和堆于是天然共享。寄存器和栈各有一份，所以 `pc`、操作数栈、局部变量表天然私有。
 
-严格说，栈的私有只是“各用各的”：512 KB 的栈也在共享内存里，硬件不阻止别的线程去读，只是 Java 语言不给你拿到局部变量地址的办法。
+严格说，栈的私有只是“各用各的”：512 KB 的栈也在共享内存里，硬件不阻止别的线程去读（GC 正是靠这一点扫描别人的栈），只是 Java 语言不给你拿到局部变量地址的办法。
 
 `fork` 走的是同一个 `do_clone`，区别是复制一份页表而不是共用，所以子进程看不到父进程之后的修改。
 
@@ -399,8 +405,8 @@ synchronized {}  = 80000
 | 运行时常量池 | `CPEntry.resolved` | `ConstantPool`，解析结果另存一份缓存 |
 | 字符串常量池 | `jstrtab` | `StringTable`，String 对象在堆里 |
 | 对象头 | 类指针 + 锁字，共 16 字节 | mark word + 类指针；mark word 还要放 hash 和 GC 年龄 |
-| 堆分配 | 全局一把锁，挪指针 | 每个线程有私有的小块（TLAB），多数分配不用锁 |
-| 垃圾回收 | 没有 | G1、ZGC 等 |
+| 堆分配 | 全局一把锁，空闲链表 | 每个线程有私有的小块（TLAB），多数分配不用锁 |
+| 垃圾回收 | 停下所有线程的标记-清除 | G1、ZGC 等 |
 | 执行 | C 的 `switch` | 模板解释器 + JIT 编译成机器码 |
 | 栈帧 | `invoke` 的 C 局部数组 | 解释器自己管理的栈帧，同样在线程的本地栈上 |
 | 平台线程 | xv6 `clone` | Linux 上 `pthread_create`，底层也是 `clone` |
@@ -421,4 +427,4 @@ synchronized {}  = 80000
 1. 在 `Box` 里加 `static int base = 100;`，用 `-trace` 看 `<clinit>` 是被 `main` 的哪条指令触发的。再把它加到 `Areas` 里，位置有什么不同？
 2. 写两个类，各打印一次 `"same"`，用 `-areas` 确认两个常量池解析到同一个 String 地址。
 3. 把 `Handoff` 里的 `Thread.sleep(200)` 改成 `Thread.sleep(0)`，用 `-v` 看锁还会不会膨胀，并解释原因。
-4. 让 `vm_alloc` 给每个线程留一小块私有内存（TLAB），再用 `Counter` 比较耗时。
+4. GC 和分配的练习见[另一篇](Java进程内存与垃圾回收.md#5-练习)。

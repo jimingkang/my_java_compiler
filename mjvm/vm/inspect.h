@@ -132,11 +132,13 @@ show_heap(void)
   say("\n== 堆：new 出来的对象和数组 ==\n");
   for(Class *c = classes; c; c = c->next)
     if(c->nobj) say("  %l 个 %s，共 %l 字节\n", c->nobj, c->name, c->objbytes);
-  say("\n== vm_alloc 一共发出 %l KB ==\n", heap_used / 1024);
+  say("  以上是累计分配：%l 个，%l 字节\n", st_objs, st_objbytes);
+  say("  堆 %p，共 %l KB，现在占用 %l 字节（按 16 取整），做过 %l 次 GC，回收 %l 字节\n",
+      jheap, jheap_size / 1024, jheap_used, gc_count, gc_freed);
+  say("\n== 堆以外，vm_alloc 一共发出 %l KB（不归 GC 管）==\n", heap_used / 1024);
   say("  线程的 C 栈（栈帧在里面）  %l KB\n", st_stackbytes / 1024);
-  say("  对象和数组                 %l KB（%l 个）\n", st_objbytes / 1024, st_objs);
-  say("  其余：类、常量池、名字、字符串的字符、ObjectMonitor  %l KB\n",
-      (heap_used - st_stackbytes - st_objbytes) / 1024);
+  say("  其余：类、常量池、名字、ObjectMonitor、GC 位图  %l KB\n",
+      (heap_used - st_stackbytes) / 1024);
 }
 
 // ---- 逐条字节码

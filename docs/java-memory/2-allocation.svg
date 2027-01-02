@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 736" width="1080" height="736" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,WenQuanYi Zen Hei,sans-serif"><title>对象在堆里怎样分配</title>
+<rect width="1080" height="736" fill="#fff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b91c1c"/></marker><pattern id="d" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f3f4f6"/><path d="M0 0V6" stroke="#b6bcc6" stroke-width="2"/></pattern></defs>
+<text x="40" y="40" font-size="20" fill="#1f2937" text-anchor="start" font-weight="700">执行 Box a = new Box(40) 时发生了什么</text>
+<rect x="40" y="64" width="184" height="108" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+<text x="52" y="88" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">1 查类</text>
+<text x="52" y="112" font-size="14" fill="#1f2937" text-anchor="start">常量池 → Box 类</text>
+<text x="52" y="133" font-size="14" fill="#1f2937" text-anchor="start">没加载就先加载</text>
+<text x="52" y="154" font-size="14" fill="#1f2937" text-anchor="start">得到对象大小 16 字节</text>
+<path d="M224 118L243 118" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="244" y="64" width="184" height="108" rx="4" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="256" y="88" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">2 切一块内存</text>
+<text x="256" y="112" font-size="14" fill="#1f2937" text-anchor="start">在自己的 TLAB 里</text>
+<text x="256" y="133" font-size="14" fill="#1f2937" text-anchor="start">指针往后挪 16 字节</text>
+<text x="256" y="154" font-size="14" fill="#1f2937" text-anchor="start">不用加锁</text>
+<path d="M428 118L447 118" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="448" y="64" width="184" height="108" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+<text x="460" y="88" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">3 清零、填对象头</text>
+<text x="460" y="112" font-size="14" fill="#1f2937" text-anchor="start">字段先全是 0</text>
+<text x="460" y="133" font-size="14" fill="#1f2937" text-anchor="start">写 mark word</text>
+<text x="460" y="154" font-size="14" fill="#1f2937" text-anchor="start">写类指针</text>
+<path d="M632 118L651 118" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="652" y="64" width="184" height="108" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+<text x="664" y="88" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">4 执行构造方法</text>
+<text x="664" y="112" font-size="14" fill="#1f2937" text-anchor="start">&lt;init&gt; 把 40</text>
+<text x="664" y="133" font-size="14" fill="#1f2937" text-anchor="start">写进 value</text>
+<text x="664" y="154" font-size="14" fill="#1f2937" text-anchor="start"></text>
+<path d="M836 118L855 118" fill="none" stroke="#1f2937" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="856" y="64" width="184" height="108" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+<text x="868" y="88" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">5 引用入栈</text>
+<text x="868" y="112" font-size="14" fill="#1f2937" text-anchor="start">地址存进局部变量 a</text>
+<text x="868" y="133" font-size="14" fill="#1f2937" text-anchor="start">对象在堆，</text>
+<text x="868" y="154" font-size="14" fill="#1f2937" text-anchor="start">引用在栈</text>
+<text x="40" y="214" font-size="17" fill="#1f2937" text-anchor="start" font-weight="700">第 2 步放大看：每个线程先从 Eden 领一块自己的 TLAB</text>
+<rect x="40" y="262" width="1000" height="96" rx="4" fill="#f7fbf8" stroke="#15803d" stroke-width="2"/>
+<text x="40" y="252" font-size="14" fill="#15803d" text-anchor="start" font-weight="700">Eden</text>
+<rect x="52" y="276" width="280" height="68" rx="4" fill="#fff" stroke="#2563eb" stroke-width="1.4"/>
+<rect x="52" y="276" width="168" height="68" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+<path d="M76 276L76 344" fill="none" stroke="#2563eb" stroke-width="0.7"/>
+<path d="M100 276L100 344" fill="none" stroke="#2563eb" stroke-width="0.7"/>
+<path d="M124 276L124 344" fill="none" stroke="#2563eb" stroke-width="0.7"/>
+<path d="M148 276L148 344" fill="none" stroke="#2563eb" stroke-width="0.7"/>
+<path d="M172 276L172 344" fill="none" stroke="#2563eb" stroke-width="0.7"/>
+<path d="M196 276L196 344" fill="none" stroke="#2563eb" stroke-width="0.7"/>
+<text x="52" y="380" font-size="14" fill="#2563eb" text-anchor="start" font-weight="700">main 线程的 TLAB</text>
+<path d="M220 400L220 347" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="220" y="416" font-size="13" fill="#2563eb" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">top</text>
+<rect x="344" y="276" width="280" height="68" rx="4" fill="#fff" stroke="#b45309" stroke-width="1.4"/>
+<rect x="344" y="276" width="96" height="68" rx="4" fill="#fdecc8" stroke="#b45309" stroke-width="1.4"/>
+<path d="M368 276L368 344" fill="none" stroke="#b45309" stroke-width="0.7"/>
+<path d="M392 276L392 344" fill="none" stroke="#b45309" stroke-width="0.7"/>
+<path d="M416 276L416 344" fill="none" stroke="#b45309" stroke-width="0.7"/>
+<text x="456" y="380" font-size="14" fill="#b45309" text-anchor="start" font-weight="700">线程 B 的 TLAB</text>
+<path d="M440 400L440 347" fill="none" stroke="#b45309" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="440" y="416" font-size="13" fill="#b45309" text-anchor="middle" font-family="Menlo,Consolas,DejaVu Sans Mono,monospace">top</text>
+<text x="834" y="315" font-size="14" fill="#5b6472" text-anchor="middle">还没领走的 Eden</text>
+<text x="40" y="446" font-size="14" fill="#1f2937" text-anchor="start">分配 = 检查 top + 大小 ≤ 末尾，然后 top += 大小。各线程只动自己的 top，所以不用锁。</text>
+<text x="40" y="469" font-size="14" fill="#1f2937" text-anchor="start">TLAB 用完，再去 Eden 领一块（要同步）。实测第一块 264 KB。Eden 也用完，就触发一次年轻代 GC。</text>
+<text x="40" y="514" font-size="17" fill="#1f2937" text-anchor="start" font-weight="700">对象本身的样子（64 位 JDK 21，默认压缩指针）</text>
+<rect x="190" y="532" width="200" height="46" rx="0" fill="#ebe4fd" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="290.0" y="553" font-size="14" fill="#1f2937" text-anchor="middle">mark word：锁、hash、年龄</text>
+<text x="290.0" y="570" font-size="12" fill="#5b6472" text-anchor="middle">8 字节</text>
+<rect x="390" y="532" width="130" height="46" rx="0" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+<text x="455.0" y="553" font-size="14" fill="#1f2937" text-anchor="middle">类指针</text>
+<text x="455.0" y="570" font-size="12" fill="#5b6472" text-anchor="middle">4 字节</text>
+<rect x="520" y="532" width="130" height="46" rx="0" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="585.0" y="553" font-size="14" fill="#1f2937" text-anchor="middle">value = 40</text>
+<text x="585.0" y="570" font-size="12" fill="#5b6472" text-anchor="middle">4 字节</text>
+<text x="40" y="559" font-size="14" fill="#1f2937" text-anchor="start" font-weight="700">Box</text>
+<text x="672" y="559" font-size="14" fill="#5b6472" text-anchor="start">共 16 字节</text>
+<rect x="190" y="592" width="200" height="46" rx="0" fill="#ebe4fd" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="290.0" y="613" font-size="14" fill="#1f2937" text-anchor="middle">mark word</text>
+<text x="290.0" y="630" font-size="12" fill="#5b6472" text-anchor="middle">8 字节</text>
+<rect x="390" y="592" width="130" height="46" rx="0" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+<text x="455.0" y="613" font-size="14" fill="#1f2937" text-anchor="middle">类指针</text>
+<text x="455.0" y="630" font-size="12" fill="#5b6472" text-anchor="middle">4 字节</text>
+<rect x="520" y="592" width="130" height="46" rx="0" fill="#fdecc8" stroke="#b45309" stroke-width="1.4"/>
+<text x="585.0" y="613" font-size="14" fill="#1f2937" text-anchor="middle">长度 1024</text>
+<text x="585.0" y="630" font-size="12" fill="#5b6472" text-anchor="middle">4 字节</text>
+<rect x="650" y="592" width="240" height="46" rx="0" fill="#d9f2e3" stroke="#15803d" stroke-width="1.4"/>
+<text x="770.0" y="613" font-size="14" fill="#1f2937" text-anchor="middle">1024 个元素</text>
+<text x="770.0" y="630" font-size="12" fill="#5b6472" text-anchor="middle">1024 字节</text>
+<text x="40" y="619" font-size="14" fill="#1f2937" text-anchor="start" font-weight="700">byte[1024]</text>
+<text x="912" y="619" font-size="14" fill="#5b6472" text-anchor="start">共 1040 字节</text>
+<text x="40" y="678" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">不走 Eden 的情况</text>
+<text x="190" y="678" font-size="14" fill="#1f2937" text-anchor="start">特别大的数组：Eden 放不下时直接进老年代；G1 里超过半个 Region 的对象放进专门的 Humongous 区。</text>
+<text x="40" y="708" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">根本不进堆</text>
+<text x="190" y="708" font-size="14" fill="#1f2937" text-anchor="start">JIT 发现对象只在方法内部使用（逃逸分析），会把字段拆成普通变量，不创建对象。</text></svg>

@@ -1,6 +1,6 @@
 // mjvm -- a small Java Virtual Machine for xv6-aarch64.
 //
-//   mjvm [-v | -stats] [-areas] [-trace] [-cp dir] MainClass [args...]
+//   mjvm [-v | -stats] [-areas] [-trace] [-Xmx<n>m] [-verbose:gc] [-gcstress] [-cp dir] MainClass [args...]
 //
 // It loads real .class files (from mjavac, or from `javac --release 8`),
 // links them, and runs them with a bytecode interpreter.  The point of the
@@ -20,7 +20,9 @@
 //   * volatile fields are read with load-acquire and written with
 //     store-release (LDAR / STLR on AArch64)
 //
-// Not implemented: garbage collection (bump allocation only), float/double,
+//   * garbage collection: stop-the-world mark-sweep, see gc.h and safepoint.h
+//
+// Not implemented: float/double,
 // interfaces beyond invokeinterface name lookup, reflection, class loaders.
 
 #include "plat.h"
@@ -96,6 +98,8 @@ typedef struct Class {
   int nifaces;
   char **ifnames;
   int ninst;                      // instance slots incl. superclasses
+  uint8_t *isref;                 // GC: does instance slot i hold a reference?
+  int hasrefs;
   int nstatic;
   Slot *statics;
   Method **vtable;
@@ -118,6 +122,8 @@ typedef struct Class {
 #define ACC_INTERFACE    0x0200
 #define ACC_ABSTRACT     0x0400
 
+#define GC_NREGS 11
+
 struct Thread {
   int id;
   int park;                       // semaphore handle (ParkEvent)
@@ -133,6 +139,10 @@ struct Thread {
   int nblock_traces;
   int depth;
   long bytecodes;
+  volatile int gc_state;          // safepoint.h: TS_SAFE / TS_RUNNING
+  void *gc_sp, *gc_regs[GC_NREGS]; // saved when entering TS_SAFE
+  char *gc_base;                  // the stack is scanned from gc_sp up to here
+  Object *mon_obj;                // object whose monitor we are blocked on
   Method *entry;                  // what to run: main() or run()
   Object *entry_arg;
   int outlen;
@@ -187,7 +197,7 @@ vm_alloc(long size)
     char *m = plat_chunk(chunk);
     if(!m){
       spin_unlock(&heap_lock);
-      plat_write("mjvm: java.lang.OutOfMemoryError (no GC)\n", 41);
+      plat_write("mjvm: out of memory for VM data structures\n", 42);
       plat_exit(1);
     }
     note_chunk(m, chunk);
@@ -199,15 +209,6 @@ vm_alloc(long size)
   heap_used += size;
   spin_unlock(&heap_lock);
   memset(p, 0, size);           // chunks are zeroed, but keep it explicit
-  return p;
-}
-
-static char *
-sdup(const char *s, int n)
-{
-  char *p = vm_alloc(n + 1);
-  memcpy(p, s, n);
-  p[n] = 0;
   return p;
 }
 
@@ -323,8 +324,11 @@ static char *intern(const char *s) { return internn(s, slen(s)); }
 static Class *load_class(Thread *t, const char *name);
 static int init_class(Thread *t, Class *c);
 static int invoke(Thread *t, Method *m, Slot *args, Slot *ret);
-static Object *new_object(Class *c);
-static Object *new_string(const char *s, int n);
+static Object *new_object(Thread *t, Class *c);
+static Object *new_string(Thread *t, const char *s, int n);
+static Object *gc_alloc(Thread *t, Class *c, long size);          // gc.h
+static ObjectMonitor *new_monitor(void);
+static void free_monitor(ObjectMonitor *m);
 static void throw_new(Thread *t, const char *cls, const char *msg);
 static Method *find_method(Class *c, const char *name, const char *desc);
 static int instance_of(Object *o, Class *c);
@@ -334,38 +338,46 @@ static Class *array_class(Thread *t, const char *elemdesc);
 static Class *classes;
 static volatile int class_lock;           // protects the class list
 static Class *C_Object, *C_String, *C_Thread, *C_Class, *C_Throwable, *C_StringBuilder;
+static Class *C_Bytes;                     // byte[]: also backs the chars of strings
+
+#include "safepoint.h"
 
 // ------------------------------------------------------------------ objects
 
 static Object *
-new_object(Class *c)
+new_object(Thread *t, Class *c)
 {
-  Object *o = vm_alloc(sizeof(Object) + c->ninst * sizeof(Slot));
-  o->cls = c;
+  Object *o = gc_alloc(t, c, sizeof(Object) + c->ninst * sizeof(Slot));
   note_object(c, sizeof(Object) + c->ninst * sizeof(Slot));
   return o;
 }
 
 static Array *
-new_array(Class *ac, int n, int esize)
+new_array(Thread *t, Class *ac, int n, int esize)
 {
-  Array *a = vm_alloc(sizeof(Array) + (long)n * esize);
-  a->h.cls = ac;
+  Array *a = (Array *)gc_alloc(t, ac, sizeof(Array) + (long)n * esize);
   a->length = n;
   a->esize = esize;
   note_object(ac, sizeof(Array) + (long)n * esize);
   return a;
 }
 
+// n zeroed bytes on the Java heap (the data of a byte[]), for the hidden
+// pointers in String, StringBuilder and Throwable.  A pointer to the data
+// keeps the whole array alive: the GC accepts interior pointers.
+static char *new_bytes(Thread *t, int n) { return new_array(t, C_Bytes, n, 1)->data; }
+
 // java.lang.String: FIELDS[0] = char* (UTF-8, NUL-terminated), FIELDS[1] = length
 #define STR_CHARS(o) ((char *)FIELDS(o)[0].p)
 #define STR_LEN(o)   ((int)FIELDS(o)[1].i)
 
 static Object *
-new_string(const char *s, int n)
+new_string(Thread *t, const char *s, int n)
 {
-  Object *o = new_object(C_String);
-  FIELDS(o)[0].p = sdup(s, n);
+  Object *o = new_object(t, C_String);      // both allocations may collect; s and o are
+  char *p = new_bytes(t, n + 1);            // on our stack, which keeps them alive
+  memcpy(p, s, n);
+  FIELDS(o)[0].p = p;
   FIELDS(o)[1].i = n;
   return o;
 }
@@ -376,18 +388,25 @@ static volatile int jstr_lock;
 
 // String.intern() semantics for literals: equal literals are the same object
 static Object *
-intern_string(const char *s, int n)
+intern_string(Thread *t, const char *s, int n)
 {
   unsigned h = hash(s, n) & 511;
-  spin_lock(&jstr_lock);
-  for(JStr *e = jstrtab[h]; e; e = e->next)
-    if(STR_LEN(e->o) == n && sneq(STR_CHARS(e->o), s, n)){ spin_unlock(&jstr_lock); return e->o; }
-  JStr *e = vm_alloc(sizeof(JStr));
-  e->o = new_string(s, n);
-  e->next = jstrtab[h];
-  jstrtab[h] = e;
-  spin_unlock(&jstr_lock);
-  return e->o;
+  Object *fresh = 0;
+  for(;;){
+    spin_lock(&jstr_lock);
+    for(JStr *e = jstrtab[h]; e; e = e->next)
+      if(STR_LEN(e->o) == n && sneq(STR_CHARS(e->o), s, n)){ spin_unlock(&jstr_lock); return e->o; }
+    if(fresh){
+      JStr *e = vm_alloc(sizeof(JStr));
+      e->o = fresh;
+      e->next = jstrtab[h];
+      jstrtab[h] = e;
+      spin_unlock(&jstr_lock);
+      return fresh;
+    }
+    spin_unlock(&jstr_lock);
+    fresh = new_string(t, s, n);            // may collect, so never under jstr_lock
+  }
 }
 
 // is interface `name` (already loaded) equal to or a subinterface of `want`?
@@ -448,7 +467,21 @@ new_thread(Object *obj)
   return t;
 }
 
-static void park(Thread *t)   { st_parks++; plat_sem_wait(t->park); }
+static void __attribute__((noinline))
+park(Thread *t)
+{
+  st_parks++;
+  safe_enter(t);                  // asleep in the kernel: the GC need not wait for us
+  plat_sem_wait(t->park);
+  safe_leave(t);
+}
+static void __attribute__((noinline))
+vm_sleep(Thread *t, long ms)
+{
+  safe_enter(t);
+  plat_sleep_ms(ms);
+  safe_leave(t);
+}
 static void unpark(Thread *t) { plat_sem_post(t->park); }
 
 // Thread object layout (java/lang/Thread, 4 slots):
@@ -460,7 +493,8 @@ static void unpark(Thread *t) { plat_sem_post(t->park); }
 static const char *
 thread_name(Thread *t)
 {
-  if(t->obj && THR_NAME(t->obj)) return STR_CHARS(THR_NAME(t->obj));
+  Object *o = t->obj;             // 0 once the thread has exited
+  if(o && THR_NAME(o)) return STR_CHARS(THR_NAME(o));
   return "?";
 }
 
@@ -508,7 +542,7 @@ objdesc(Object *o, char *buf)
 static void
 inflate(Thread *me, Object *o, int64_t w, const char *why)
 {
-  ObjectMonitor *m = vm_alloc(sizeof(ObjectMonitor));
+  ObjectMonitor *m = new_monitor();
   m->obj = o;
   if(LW_TAG(w) == LW_THIN){
     m->owner = threads[THIN_OWNER(w)];
@@ -523,7 +557,7 @@ inflate(Thread *me, Object *o, int64_t w, const char *why)
       say("[mjvm] %s: inflate %s (%s), thin owner=%s rec=%d -> ObjectMonitor %p\n",
           thread_name(me), objdesc(o, b), why, m->owner ? thread_name(m->owner) : "-", (int)m->rec, m);
     }
-  }
+  } else free_monitor(m);
 }
 
 static void
@@ -533,6 +567,7 @@ mon_enter(ObjectMonitor *m, Thread *me)
   if(!m->owner){ m->owner = me; m->rec = 1; spin_unlock(&m->spin); return; }
   if(m->owner == me){ m->rec++; spin_unlock(&m->spin); return; }
   me->saved_rec = 1;
+  me->mon_obj = m->obj;           // keep it alive (and m with it) while we sleep
   q_append(&m->entry_head, &m->entry_tail, me);
   if(verbose && ++me->nblock_traces <= 2){
     char b[160];
@@ -545,7 +580,7 @@ mon_enter(ObjectMonitor *m, Thread *me)
     spin_lock(&m->spin);
     int mine = m->owner == me;
     spin_unlock(&m->spin);
-    if(mine) return;
+    if(mine){ me->mon_obj = 0; return; }
   }
 }
 
@@ -564,6 +599,7 @@ monitor_enter(Thread *me, Object *o)
 {
   int spins = 0;
   for(;;){
+    SAFEPOINT_POLL(me);           // the owner may be stopped by a GC: do not keep it waiting
     int64_t w = __atomic_load_n(&o->lock, __ATOMIC_ACQUIRE);
     if(w == 0){
       // fast path: one CAS (LDAXR/STXR on ARMv8.0)
@@ -690,12 +726,14 @@ monitor_wait_mode(Thread *me, Object *o, int64_t ms, int interruptible)
   spin_lock(&m->spin);
   me->saved_rec = m->rec;
   me->wake_intr = 0;
+  me->mon_obj = o;
   // publish where we wait, then look at the flag; interrupt() does the
   // opposite order, so at least one side sees the other.  An uninterruptible
   // wait publishes nothing, so interrupt() only sets the flag.
   if(interruptible) __atomic_store_n(&me->waiting_on, m, __ATOMIC_SEQ_CST);
   if(interruptible && take_interrupt(me)){
     __atomic_store_n(&me->waiting_on, 0, __ATOMIC_SEQ_CST);
+    me->mon_obj = 0;
     spin_unlock(&m->spin);
     throw_new(me, "java/lang/InterruptedException", 0);
     return -1;
@@ -717,7 +755,7 @@ monitor_wait_mode(Thread *me, Object *o, int64_t ms, int interruptible)
       spin_unlock(&m->spin);
       if(w) unpark(w);
       if(!queued || expired) break;
-      plat_sleep_ms(1);
+      vm_sleep(me, 1);
     }
   }
   for(;;){
@@ -727,6 +765,7 @@ monitor_wait_mode(Thread *me, Object *o, int64_t ms, int interruptible)
     spin_unlock(&m->spin);
     if(mine) break;
   }
+  me->mon_obj = 0;
   if(me->wake_intr){
     me->wake_intr = 0;
     take_interrupt(me);
@@ -783,17 +822,17 @@ static void
 throw_new(Thread *t, const char *cname, const char *msg)
 {
   Class *c = load_class(t, cname);
-  Object *e = new_object(c);
-  if(msg) FIELDS(e)[0].a = new_string(msg, slen(msg));
+  Object *e = new_object(t, c);
+  if(msg) FIELDS(e)[0].a = new_string(t, msg, slen(msg));
   t->exc = e;
 }
 
 static void
-record_frame(Object *e, Method *m, int pc)
+record_frame(Thread *t, Object *e, Method *m, int pc)
 {
   if(!e || !instance_of(e, C_Throwable)) return;
   Backtrace *bt = FIELDS(e)[1].p;
-  if(!bt){ bt = vm_alloc(sizeof(Backtrace)); FIELDS(e)[1].p = bt; }
+  if(!bt){ bt = (Backtrace *)new_bytes(t, sizeof(Backtrace)); FIELDS(e)[1].p = bt; }
   if(bt->n < 16){ bt->m[bt->n] = m; bt->pc[bt->n] = pc; bt->n++; }
 }
 
@@ -971,6 +1010,16 @@ find_iface_method(Class *k, const char *name, const char *desc)
   return 0;
 }
 
+// Class objects live as long as the class, i.e. forever: not on the GC heap
+static Object *
+new_mirror(Class *c)
+{
+  Object *o = vm_alloc(sizeof(Object) + sizeof(Slot));
+  o->cls = C_Class;
+  FIELDS(o)[0].p = c;
+  return o;
+}
+
 static void
 link_class(Thread *t, Class *c)
 {
@@ -1006,10 +1055,15 @@ link_class(Thread *t, Class *c)
     c->vtable[slot] = m;
     m->vindex = slot;
   }
-  if(C_Class){
-    c->mirror = new_object(C_Class);
-    FIELDS(c->mirror)[0].p = c;
+  c->isref = vm_alloc(c->ninst + 1);
+  if(c->super && c->super->ninst) memcpy(c->isref, c->super->isref, c->super->ninst);
+  for(int i = 0; i < c->nfields; i++){
+    Field *f = &c->fields[i];
+    if(!(f->flags & ACC_STATIC))            // $hidden slots may hold a pointer: let the GC look
+      c->isref[f->index] = f->desc[0] == 'L' || f->desc[0] == '[' || strcmp(f->name, "$hidden") == 0;
   }
+  for(int i = 0; i < c->ninst; i++) c->hasrefs |= c->isref[i];
+  if(C_Class) c->mirror = new_mirror(c);
   c->state = CLS_LINKED;
 }
 
@@ -1070,11 +1124,11 @@ call_virtual(Thread *t, Object *recv, const char *name, const char *desc, Slot *
 static Object *
 to_jstring(Thread *t, Object *o)
 {
-  if(!o) return intern_string("null", 4);
+  if(!o) return intern_string(t, "null", 4);
   if(o->cls == C_String) return o;
   Slot r;
   if(call_virtual(t, o, "toString", "()Ljava/lang/String;", &r) < 0) return 0;
-  return r.a ? r.a : intern_string("null", 4);
+  return r.a ? r.a : intern_string(t, "null", 4);
 }
 
 // ---- java.lang.Object
@@ -1086,7 +1140,7 @@ n_obj_tostring(Thread *t, Slot *a, Slot *r)
 {
   char b[160];
   objdesc(a[0].a, b);
-  r->a = new_string(b, slen(b));
+  r->a = new_string(t, b, slen(b));
 }
 static void n_obj_wait(Thread *t, Slot *a, Slot *r) { monitor_wait(t, a[0].a, 0); }
 static void n_obj_waitj(Thread *t, Slot *a, Slot *r) { monitor_wait(t, a[0].a, a[1].j); }
@@ -1117,7 +1171,7 @@ n_class_getname(Thread *t, Slot *a, Slot *r)
   char b[160];
   Class *c = FIELDS(a[0].a)[0].p;
   dotted(c->name, b, sizeof b);
-  r->a = new_string(b, slen(b));
+  r->a = new_string(t, b, slen(b));
 }
 static const NativeDef class_natives[] = {
   {"getName", "()Ljava/lang/String;", 0, n_class_getname},
@@ -1146,12 +1200,12 @@ static void n_str_hash(Thread *t, Slot *a, Slot *r)
   for(int i = 0; i < STR_LEN(a[0].a); i++) h = 31 * h + (uint8_t)STR_CHARS(a[0].a)[i];
   r->i = h;
 }
-static void n_str_intern(Thread *t, Slot *a, Slot *r) { r->a = intern_string(STR_CHARS(a[0].a), STR_LEN(a[0].a)); }
+static void n_str_intern(Thread *t, Slot *a, Slot *r) { r->a = intern_string(t, STR_CHARS(a[0].a), STR_LEN(a[0].a)); }
 static void
 n_str_valueof_i(Thread *t, Slot *a, Slot *r)
 {
   char b[24];
-  r->a = new_string(b, fmt_long(b, a[0].i));
+  r->a = new_string(t, b, fmt_long(b, a[0].i));
 }
 static void n_str_valueof_o(Thread *t, Slot *a, Slot *r) { r->a = to_jstring(t, a[0].a); }
 static const NativeDef string_natives[] = {
@@ -1168,14 +1222,14 @@ static const NativeDef string_natives[] = {
 
 // ---- java.lang.StringBuilder: [0] char* buf  [1] len  [2] cap
 static void
-sb_add(Object *sb, const char *s, int n)
+sb_add(Thread *t, Object *sb, const char *s, int n)
 {
   Slot *f = FIELDS(sb);
   int len = f[1].i, cap = f[2].i;
   if(len + n + 1 > cap){
     int nc = cap ? cap * 2 : 32;
     while(nc < len + n + 1) nc *= 2;
-    char *nb = vm_alloc(nc);
+    char *nb = new_bytes(t, nc);
     if(len) memcpy(nb, f[0].p, len);
     f[0].p = nb;
     f[2].i = nc;
@@ -1188,13 +1242,13 @@ static void
 n_sb_init_s(Thread *t, Slot *a, Slot *r)
 {
   Object *s = to_jstring(t, a[1].a);
-  if(s) sb_add(a[0].a, STR_CHARS(s), STR_LEN(s));
+  if(s) sb_add(t, a[0].a, STR_CHARS(s), STR_LEN(s));
 }
 static void
 n_sb_append_s(Thread *t, Slot *a, Slot *r)
 {
-  Object *s = a[1].a ? a[1].a : intern_string("null", 4);
-  sb_add(a[0].a, STR_CHARS(s), STR_LEN(s));
+  Object *s = a[1].a ? a[1].a : intern_string(t, "null", 4);
+  sb_add(t, a[0].a, STR_CHARS(s), STR_LEN(s));
   r->a = a[0].a;
 }
 static void
@@ -1202,14 +1256,14 @@ n_sb_append_o(Thread *t, Slot *a, Slot *r)
 {
   Object *s = to_jstring(t, a[1].a);
   if(!s) return;
-  sb_add(a[0].a, STR_CHARS(s), STR_LEN(s));
+  sb_add(t, a[0].a, STR_CHARS(s), STR_LEN(s));
   r->a = a[0].a;
 }
-static void n_sb_append_i(Thread *t, Slot *a, Slot *r) { char b[24]; sb_add(a[0].a, b, fmt_long(b, a[1].i)); r->a = a[0].a; }
-static void n_sb_append_j(Thread *t, Slot *a, Slot *r) { char b[24]; sb_add(a[0].a, b, fmt_long(b, a[1].j)); r->a = a[0].a; }
-static void n_sb_append_c(Thread *t, Slot *a, Slot *r) { char c = (char)a[1].i; sb_add(a[0].a, &c, 1); r->a = a[0].a; }
-static void n_sb_append_z(Thread *t, Slot *a, Slot *r) { if(a[1].i) sb_add(a[0].a, "true", 4); else sb_add(a[0].a, "false", 5); r->a = a[0].a; }
-static void n_sb_tostring(Thread *t, Slot *a, Slot *r) { Slot *f = FIELDS(a[0].a); r->a = new_string(f[0].p ? f[0].p : "", f[1].i); }
+static void n_sb_append_i(Thread *t, Slot *a, Slot *r) { char b[24]; sb_add(t, a[0].a, b, fmt_long(b, a[1].i)); r->a = a[0].a; }
+static void n_sb_append_j(Thread *t, Slot *a, Slot *r) { char b[24]; sb_add(t, a[0].a, b, fmt_long(b, a[1].j)); r->a = a[0].a; }
+static void n_sb_append_c(Thread *t, Slot *a, Slot *r) { char c = (char)a[1].i; sb_add(t, a[0].a, &c, 1); r->a = a[0].a; }
+static void n_sb_append_z(Thread *t, Slot *a, Slot *r) { if(a[1].i) sb_add(t, a[0].a, "true", 4); else sb_add(t, a[0].a, "false", 5); r->a = a[0].a; }
+static void n_sb_tostring(Thread *t, Slot *a, Slot *r) { Slot *f = FIELDS(a[0].a); r->a = new_string(t, f[0].p ? f[0].p : "", f[1].i); }
 static void n_sb_length(Thread *t, Slot *a, Slot *r) { r->i = FIELDS(a[0].a)[1].i; }
 static const NativeDef sb_natives[] = {
   {"<init>", "()V", 0, n_sb_init},
@@ -1229,7 +1283,7 @@ static const NativeDef sb_natives[] = {
 static void
 ps_str(Thread *t, Object *s)
 {
-  if(!s) s = intern_string("null", 4);
+  if(!s) s = intern_string(t, "null", 4);
   out_append(t, STR_CHARS(s), STR_LEN(s));
 }
 static void n_ps_nl(Thread *t) { out_append(t, "\n", 1); out_flush(t); }
@@ -1268,6 +1322,7 @@ static const NativeDef ps_natives[] = {
 // ---- java.lang.System
 static void n_sys_millis(Thread *t, Slot *a, Slot *r) { r->j = plat_now_us() / 1000; }
 static void n_sys_nanos(Thread *t, Slot *a, Slot *r) { r->j = plat_now_us() * 1000; }
+static void n_sys_gc(Thread *t, Slot *a, Slot *r);              // gc.h
 static void n_sys_exit(Thread *t, Slot *a, Slot *r) { out_flush(t); plat_exit(a[0].i); }
 static void
 n_sys_identityhash(Thread *t, Slot *a, Slot *r)
@@ -1278,6 +1333,7 @@ static const NativeDef system_natives[] = {
   {"currentTimeMillis", "()J", ACC_STATIC, n_sys_millis},
   {"nanoTime", "()J", ACC_STATIC, n_sys_nanos},
   {"exit", "(I)V", ACC_STATIC, n_sys_exit},
+  {"gc", "()V", ACC_STATIC, n_sys_gc},
   {"identityHashCode", "(Ljava/lang/Object;)I", ACC_STATIC, n_sys_identityhash},
   {0}
 };
@@ -1308,7 +1364,7 @@ n_thr_tostring(Thread *t, Slot *a, Slot *r)
     b[n++] = ':'; b[n++] = ' ';
     for(int i = 0; i < STR_LEN(m) && n < 390; i++) b[n++] = STR_CHARS(m)[i];
   }
-  r->a = new_string(b, n);
+  r->a = new_string(t, b, n);
 }
 static void n_thr_print(Thread *t, Slot *a, Slot *r) { print_exception(t, a[0].a); }
 static const NativeDef throwable_natives[] = {
@@ -1327,12 +1383,12 @@ static void
 thread_set_name(Object *o, Thread *t, const char *name)
 {
   char b[32];
-  if(name){ THR_NAME(o) = new_string(name, slen(name)); return; }
+  if(name){ THR_NAME(o) = new_string(t, name, slen(name)); return; }
   static volatile int seq;
   int n = __atomic_fetch_add(&seq, 1, __ATOMIC_SEQ_CST);
   memcpy(b, "Thread-", 7);
   int k = 7 + fmt_long(b + 7, n);
-  THR_NAME(o) = new_string(b, k);
+  THR_NAME(o) = new_string(t, b, k);
 }
 static void n_thread_init(Thread *t, Slot *a, Slot *r) { thread_set_name(a[0].a, t, 0); }
 static void n_thread_init_r(Thread *t, Slot *a, Slot *r) { thread_set_name(a[0].a, t, 0); THR_TARGET(a[0].a) = a[1].a; }
@@ -1421,7 +1477,7 @@ n_thread_sleep(Thread *t, Slot *a, Slot *r)
     if(take_interrupt(t)){ throw_new(t, "java/lang/InterruptedException", "sleep interrupted"); return; }
     int64_t left = ms - (plat_now_us() - start) / 1000;
     if(left <= 0) return;
-    plat_sleep_ms(left < 5 ? left : 5);
+    vm_sleep(t, left < 5 ? left : 5);
   }
 }
 static void n_thread_getid(Thread *t, Slot *a, Slot *r) { Thread *th = THR_VM(a[0].a); r->j = th ? th->id : 0; }
@@ -1474,7 +1530,7 @@ define_builtins(void)
   C_Class = define_builtin("java/lang/Class", "java/lang/Object", 1, class_natives);
   // every class created so far gets its mirror now that java/lang/Class exists
   for(Class *c = classes; c; c = c->next)
-    if(!c->mirror){ c->mirror = new_object(C_Class); FIELDS(c->mirror)[0].p = c; }
+    if(!c->mirror) c->mirror = new_mirror(c);
   C_String = define_builtin("java/lang/String", "java/lang/Object", 2, string_natives);
   C_StringBuilder = define_builtin("java/lang/StringBuilder", "java/lang/Object", 3, sb_natives);
   define_runnable();
@@ -1490,7 +1546,7 @@ define_builtins(void)
   sys->fields[0].cls = sys;
   sys->fields[0].index = 0;
   sys->statics = vm_alloc(sizeof(Slot));
-  sys->statics[0].a = new_object(ps);
+  sys->statics[0].a = new_object(0, ps);
   define_builtin("java/lang/Math", "java/lang/Object", 0, math_natives);
   C_Throwable = define_builtin("java/lang/Throwable", "java/lang/Object", 2, throwable_natives);
   static const struct { const char *n, *s; } exc[] = {
@@ -1514,6 +1570,7 @@ define_builtins(void)
     {0, 0}};
   // the <init> natives are inherited by lookup (resolution walks superclasses)
   for(int i = 0; exc[i].n; i++) define_builtin(exc[i].n, exc[i].s, 0, 0);
+  C_Bytes = array_class(0, "B");
 }
 
 // ------------------------------------------------------------------ class loading & init
@@ -1644,6 +1701,7 @@ init_class(Thread *t, Class *c)
   return rc;
 }
 
+#include "gc.h"                   // the Java heap and the collector
 #include "inspect.h"              // -areas and -trace
 
 // ------------------------------------------------------------------ constant pool resolution
@@ -1786,6 +1844,7 @@ invoke(Thread *t, Method *m, Slot *args, Slot *ret)
 #define NULLCHK(o) do { if(!(o)) THROW("java/lang/NullPointerException", 0); } while(0)
 
   for(;;){
+    SAFEPOINT_POLL(t);
     ipc = pc;
     if(trace_code) trace_op(t, m, pc, stack, sp, locals);
     uint8_t op = U1();
@@ -1806,7 +1865,7 @@ invoke(Thread *t, Method *m, Slot *args, Slot *ret)
         Object *s = __atomic_load_n((Object **)&e->resolved, __ATOMIC_ACQUIRE);
         if(!s){
           char *u = cp_utf8(cls, e->a);
-          s = intern_string(u, slen(u));
+          s = intern_string(t, u, slen(u));
           __atomic_store_n((Object **)&e->resolved, s, __ATOMIC_RELEASE);
           note_resolved(t, cls, idx);
         }
@@ -2019,7 +2078,7 @@ invoke(Thread *t, Method *m, Slot *args, Slot *ret)
     case 0xbb: {                                                        // new
       Class *k = resolve_class(t, cls, U2());
       if(init_class(t, k) < 0) goto exception;
-      PUSHA(new_object(k));
+      PUSHA(new_object(t, k));
       break;
     }
     case 0xbc: {                                                        // newarray
@@ -2029,7 +2088,7 @@ invoke(Thread *t, Method *m, Slot *args, Slot *ret)
       static const char *descs[] = {0,0,0,0,"Z","C","F","D","B","S","I","J"};
       static const int sizes[] = {0,0,0,0,1,2,4,8,1,2,4,8};
       if(atype < 4 || atype > 11) fatal("bad newarray type", 0);
-      PUSHA((Object *)new_array(array_class(t, descs[atype]), n, sizes[atype]));
+      PUSHA((Object *)new_array(t, array_class(t, descs[atype]), n, sizes[atype]));
       break;
     }
     case 0xbd: {                                                        // anewarray
@@ -2041,7 +2100,7 @@ invoke(Thread *t, Method *m, Slot *args, Slot *ret)
       int l = slen(en);
       if(en[0] == '[') memcpy(b, en, l + 1);
       else { b[0] = 'L'; memcpy(b + 1, en, l); b[l + 1] = ';'; b[l + 2] = 0; }
-      PUSHA((Object *)new_array(array_class(t, b), n, 8));
+      PUSHA((Object *)new_array(t, array_class(t, b), n, 8));
       break;
     }
     case 0xbe: { Array *a = (Array *)POPA(); NULLCHK(a); PUSHI(a->length); break; }   // arraylength
@@ -2120,7 +2179,7 @@ invoke(Thread *t, Method *m, Slot *args, Slot *ret)
         pc = h;
         continue;
       }
-      record_frame(e, m, ipc);
+      record_frame(t, e, m, ipc);
       if(syncobj){
         t->exc = 0;
         monitor_exit(t, syncobj);       // ACC_SYNCHRONIZED: unlock on the way out
@@ -2147,10 +2206,9 @@ thread_finish(Thread *t)
   monitor_exit(t, o);
 }
 
-static void
-thread_main(void *arg)
+static void __attribute__((noinline))
+thread_body(Thread *t)
 {
-  Thread *t = arg;
   Slot args[2], r;
   args[0].a = t->entry_arg ? t->entry_arg : t->obj;
   int rc;
@@ -2168,6 +2226,22 @@ thread_main(void *arg)
   }
   thread_finish(t);
   if(verbose) say("[mjvm] %s: exits\n", thread_name(t));
+}
+
+// The stack is scanned from wherever the thread stops up to this frame.  The
+// Java-visible work is in thread_body, a separate frame, so all its locals lie
+// below gc_base (on AArch64 the frame address is the *low* end of a frame).
+static void
+thread_main(void *arg)
+{
+  Thread *t = arg;
+  safe_leave(t);
+  t->gc_base = __builtin_frame_address(0);  // only now: while SAFE with no saved sp,
+                                            // the GC must see "no stack to scan"
+  thread_body(t);
+  t->obj = t->entry_arg = 0;      // the Thread object is now ordinary garbage
+  t->gc_base = 0;
+  __atomic_store_n(&t->gc_state, TS_SAFE, __ATOMIC_SEQ_CST);
   plat_thread_exit();
 }
 
@@ -2180,11 +2254,21 @@ main(int argc, char **argv)
     else if(strcmp(argv[i], "-stats") == 0) show_stats = 1;
     else if(strcmp(argv[i], "-areas") == 0) show_areas = 1;
     else if(strcmp(argv[i], "-trace") == 0) trace_code = 1;
+    else if(strcmp(argv[i], "-verbose:gc") == 0) log_gc = 1;
+    else if(strcmp(argv[i], "-gcstress") == 0) gc_stress = 1;
+    else if(memcmp(argv[i], "-Xmx", 4) == 0){
+      const char *p = argv[i] + 4;
+      long n = 0;
+      while(*p >= '0' && *p <= '9' && n < (1L << 30)) n = n * 10 + *p++ - '0';
+      if(*p == 'm' || *p == 'M') n <<= 20; else if(*p == 'k' || *p == 'K') n <<= 10;
+      if(n < 65536){ say("bad heap size %s (at least 64k)\n", argv[i]); return 2; }
+      jheap_size = n & ~(GRAIN * 64 - 1);
+    }
     else if(strcmp(argv[i], "-cp") == 0 && i + 1 < argc) classpath = argv[++i];
     else { say("unknown option %s\n", argv[i]); return 2; }
   }
   if(i >= argc){
-    say("usage: mjvm [-v | -stats] [-areas] [-trace] [-cp dir] MainClass [args...]\n");
+    say("usage: mjvm [-v | -stats] [-areas] [-trace] [-Xmx<n>m] [-verbose:gc] [-gcstress] [-cp dir] MainClass [args...]\n");
     return 2;
   }
   char mainname[256];
@@ -2192,21 +2276,22 @@ main(int argc, char **argv)
   for(const char *p = argv[i]; *p && n < 250; p++) mainname[n++] = *p == '.' ? '/' : *p;
   mainname[n] = 0;
 
+  gc_init();
   define_builtins();
 
   // the main thread gets a java.lang.Thread object named "main"
-  Object *mainobj = new_object(C_Thread);
+  Object *mainobj = new_object(0, C_Thread);
   Thread *mt = new_thread(mainobj);
   THR_VM(mainobj) = mt;
-  THR_NAME(mainobj) = new_string("main", 4);
+  THR_NAME(mainobj) = new_string(0, "main", 4);
   mt->alive = 1;
 
   Class *mc = load_class(mt, mainname);
   Method *mm = find_method(mc, intern("main"), intern("([Ljava/lang/String;)V"));
   if(!mm || !(mm->flags & ACC_STATIC)) fatal("no public static void main(String[]) in ", mainname);
-  Array *jargs = new_array(array_class(mt, "Ljava/lang/String;"), argc - i - 1, 8);
+  Array *jargs = new_array(0, array_class(mt, "Ljava/lang/String;"), argc - i - 1, 8);
   for(int k = i + 1; k < argc; k++)
-    ((Object **)jargs->data)[k - i - 1] = new_string(argv[k], slen(argv[k]));
+    ((Object **)jargs->data)[k - i - 1] = new_string(0, argv[k], slen(argv[k]));
   mt->entry = mm;
   mt->entry_arg = (Object *)jargs;
 
@@ -2228,8 +2313,8 @@ main(int argc, char **argv)
   for(int k = 1; k <= nthreads; k++) if(threads[k]) st_bytecodes += threads[k]->bytecodes;
   if(show_areas){ show_method_area(); show_heap(); }
   if(show_stats)
-    say("[mjvm] exit: %l bytecodes, %d threads, %l KB heap, contended-thin=%l inflations=%l parks=%l waits=%l, %l ms\n",
-        st_bytecodes, nthreads, heap_used / 1024, st_contended, st_inflations, st_parks, st_waits,
+    say("[mjvm] exit: %l bytecodes, %d threads, %l KB VM memory, %l GCs (%l KB freed, %l us), contended-thin=%l inflations=%l parks=%l waits=%l, %l ms\n",
+        st_bytecodes, nthreads, heap_used / 1024, gc_count, gc_freed / 1024, gc_us, st_contended, st_inflations, st_parks, st_waits,
         (plat_now_us() - start) / 1000);
   plat_exit(exit_status);
 }

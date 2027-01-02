@@ -11,8 +11,7 @@ plat_chunk(long size)
 {
   char *p = sbrk(size);
   if(p == (char *)-1) return 0;
-  memset(p, 0, size);
-  return p;
+  return p;                     // the kernel hands out zeroed pages, one by one on first touch
 }
 
 int
