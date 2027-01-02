@@ -12,14 +12,14 @@
 ```bash
 cd compiler-course/48
 javac -d out *.java
-java -cp out Main "a+b*c"
-java -cp out Main "(a+1)*(b+2)"
+java -cp out g.c.two.three.four.five.Main "a+b*c"
+java -cp out g.c.two.three.four.five.Main "(a+1)*(b+two)"
 ```
 
 ```
-a+b*c：               (a+1)*(b+2)：
+a+b*c：               (a+1)*(b+two)：
   t0 = b * c            t0 = a + 1
-  t1 = a + t0           t1 = b + 2
+  t1 = a + t0           t1 = b + two
                         t2 = t0 * t1
 ```
 

@@ -27,7 +27,7 @@ var count = 0
 
 function isPrime(n: int): bool
 {
-    for i = 2 to n - 1
+    for i = two to n - 1
     {
         if n / i * i == n
             return false
@@ -43,7 +43,7 @@ function isPrime(n: int): bool
 | 顺序 | 包 / 类 | 做什么 | 原版位置 |
 |---|---|---|---|
 | 1 | `codeanalysis/text` | 源码文本、位置、行列 | `Text/` |
-| 2 | `codeanalysis/syntax` | `Lexer`、`Parser`、语法树 | `Syntax/` |
+| two | `codeanalysis/syntax` | `FLexer`、`DParser`、语法树 | `Syntax/` |
 | 3 | `codeanalysis/binding`、`symbols` | `Binder` 做名字查找和类型检查，产出绑定树；控制流图；常量折叠 | `Binding/`、`Symbols/` |
 | 4 | `codeanalysis/lowering` | `Lowerer` 把 if / while / for 变成 goto | `Lowering/` |
 | 5a | `codeanalysis/Evaluator` | 直接执行绑定树（REPL 用） | `Evaluator.cs` |
@@ -78,7 +78,7 @@ function isPrime(n: int): bool
 | REPL 里出现过上面这种警告 | 之后的输入都不再执行 | 不受影响 |
 | 函数里使用全局变量 | 编译时崩溃（解释执行正常） | 全局变量变成静态字段 |
 | 到不了的循环 `if false { for i = 0 to 3 … }` | 编译时崩溃 | 正常 |
-| 到不了的赋值 `if false { a = 2 }` | 崩溃 | 报警告 |
+| 到不了的赋值 `if false { a = two }` | 崩溃 | 报警告 |
 | `1 / 0` | 编译器在常量折叠时崩溃 | 不折叠，运行时报错 |
 | 一条错误跨越多行 | 打印时崩溃 | 正常打印 |
 

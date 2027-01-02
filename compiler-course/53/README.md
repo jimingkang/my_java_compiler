@@ -15,7 +15,7 @@ LALR  I4  [F → NUM •, $/*/+/)]
 
 ```
 LR(1)  ：14 个状态，冲突 0 个
-LALR(1)：13 个状态，冲突 2 个
+LALR(1)：13 个状态，冲突 two 个
 状态 6 遇到 e：归约-归约冲突 r6（归约 B → c） / r5（归约 A → c）
 ```
 
@@ -24,8 +24,8 @@ LALR(1)：13 个状态，冲突 2 个
 ```bash
 cd compiler-course/53
 javac -d out *.java
-java -cp out Main                            # 22 → 12
-java -cp out Main grammars/pointer.g         # SLR 不行，LALR 可以
-java -cp out Main grammars/lalr-conflict.g   # 合并出冲突
-java -cp out Main grammars/expr.g --states   # 合并前后的全部状态
+java -cp out g.c.two.three.four.five.Main                            # 22 → 12
+java -cp out g.c.two.three.four.five.Main grammars/pointer.g         # SLR 不行，LALR 可以
+java -cp out g.c.two.three.four.five.Main grammars/lalr-conflict.g   # 合并出冲突
+java -cp out g.c.two.three.four.five.Main grammars/expr.g --states   # 合并前后的全部状态
 ```

@@ -38,7 +38,7 @@ minsk-java/             C# 教学编译器 Minsk 的 Java 移植版：类型检�
 ```bash
 cd compiler-course/07
 javac -d out *.java
-echo "12 3.14 .5 1e10" | java -cp out Main
+echo "12 3.14 .5 1e10" | java -cp out g.c.two.three.four.five.Main
 ```
 
 一次编译全部章节：`./build-all.sh`

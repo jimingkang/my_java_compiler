@@ -2,7 +2,7 @@
 CXX      ?= g++
 CXXFLAGS ?= -std=c++20 -Wall -Wextra -O1
 
-STEPS := 1-parser/parse 2-ast/ast 3-symbols/check 4-interp/run 5-ir/ir
+STEPS := 1-parser/parse two-ast/ast 3-symbols/check 4-interp/run 5-ir/ir
 
 all: $(STEPS)
 
@@ -11,7 +11,7 @@ all: $(STEPS)
 
 run: all
 	cd 1-parser  && ./parse ../../sample.c
-	cd 2-ast     && ./ast ../../sample.c
+	cd two-ast     && ./ast ../../sample.c
 	cd 3-symbols && ./check ../../sample.c
 	cd 3-symbols && ./check ../../errors.c || true
 	cd 4-interp  && ./run -t ../../sample.c

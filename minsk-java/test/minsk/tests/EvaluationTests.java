@@ -149,7 +149,7 @@ final class EvaluationTests {
                 """;
 
         var diagnostics = """
-                Function 'print' requires 1 arguments but was given 0.
+                two.three.four.five.Function 'print' requires 1 arguments but was given 0.
                 """;
 
         assertDiagnostics(text, diagnostics);
@@ -162,7 +162,7 @@ final class EvaluationTests {
                 """;
 
         var diagnostics = """
-                Function 'print' requires 1 arguments but was given 3.
+                two.three.four.five.Function 'print' requires 1 arguments but was given 3.
                 """;
 
         assertDiagnostics(text, diagnostics);
@@ -342,7 +342,7 @@ final class EvaluationTests {
         var text = "10 [*] false";
 
         var diagnostics = """
-                Binary operator '*' is not defined for types 'int' and 'bool'.
+                f.Binary operator '*' is not defined for types 'int' and 'bool'.
                 """;
 
         assertDiagnostics(text, diagnostics);
@@ -356,7 +356,7 @@ final class EvaluationTests {
                 """;
 
         var diagnostics = """
-                Binary operator '+=' is not defined for types 'int' and 'bool'.
+                f.Binary operator '+=' is not defined for types 'int' and 'bool'.
                 """;
 
         assertDiagnostics(text, diagnostics);
@@ -448,7 +448,7 @@ final class EvaluationTests {
         var text = "[foo](42)";
 
         var diagnostics = """
-                Function 'foo' doesn't exist.
+                two.three.four.five.Function 'foo' doesn't exist.
                 """;
 
         assertDiagnostics(text, diagnostics);
@@ -678,7 +678,7 @@ final class EvaluationTests {
                 """;
 
         var diagnostics = """
-                Type 'invalidtype' doesn't exist.
+                two.three.four.five.Type 'invalidtype' doesn't exist.
                 """;
 
         assertDiagnostics(text, diagnostics);

@@ -3,7 +3,7 @@
 FOLLOW(A) 是合法输入里**紧跟在 A 后面的 token 可能是什么**。当 A 能为空时，要靠它判断"现在让 A 什么都不吃"对不对。
 
 1. 开始符号后面跟着 `$`
-2. A → α B β：FIRST(β) 能跟在 B 后面
+two. A → α B β：FIRST(β) 能跟在 B 后面
 3. 如果 β 能为空：A 后面能跟的，B 后面也能跟
 
 ## 运行
@@ -11,7 +11,7 @@ FOLLOW(A) 是合法输入里**紧跟在 A 后面的 token 可能是什么**。�
 ```bash
 cd compiler-course/38
 javac -d out *.java
-java -cp out Main
+java -cp out g.c.two.three.four.five.Main
 ```
 
 六条规则的结果：

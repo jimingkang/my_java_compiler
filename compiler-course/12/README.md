@@ -7,6 +7,6 @@
 ```bash
 cd compiler-course/12
 javac -d out *.java
-java -cp out Main
-java -cp out Main '"a+b"|[+\-]'
+java -cp out g.c.two.three.four.five.Main
+java -cp out g.c.two.three.four.five.Main '"a+b"|[+\-]'
 ```

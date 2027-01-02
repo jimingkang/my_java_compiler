@@ -21,16 +21,16 @@ factor      -> NUM_OR_ID | ( expression )
 ```bash
 cd compiler-course/27
 javac -d out *.java
-java -cp out Main "1+2*3;"
-java -cp out Main "1+*2;"      # 出错的例子
+java -cp out g.c.two.three.four.five.Main "1+two*3;"
+java -cp out g.c.two.three.four.five.Main "1+*two;"      # 出错的例子
 ```
 
-`1+2*3;` 一共 20 步，开头几步：
+`1+two*3;` 一共 20 步，开头几步：
 
 ```
 步   栈（左边是栈顶）                          当前        动作
 1    statements                               NUM_OR_ID  statements -> expression ; statements
-2    expression ; statements                  NUM_OR_ID  expression -> term expression'
+two    expression ; statements                  NUM_OR_ID  expression -> term expression'
 3    term expression' ; statements            NUM_OR_ID  term -> factor term'
 4    factor term' expression' ; statements    NUM_OR_ID  factor -> NUM_OR_ID
 5    NUM_OR_ID term' expression' ; statements NUM_OR_ID  匹配 1

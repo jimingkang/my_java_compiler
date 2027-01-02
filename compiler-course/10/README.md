@@ -11,5 +11,5 @@
 ```bash
 cd compiler-course/10
 javac -d out *.java
-java -cp out Main rules.lex
+java -cp out g.c.two.three.four.five.Main rules.lex
 ```

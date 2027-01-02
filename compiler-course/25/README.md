@@ -7,16 +7,16 @@ DFA 只有有限个状态，记不住"开了多少层括号"；PDA 用栈来记�
 | 文件 | 内容 |
 |---|---|
 | `Pda.java` | 通用的确定型 PDA：规则表 + 运行时打印每一步 |
-| `Main.java` | 两台机器：括号配对、aⁿbⁿ |
+| `g.c.two.three.four.five.Main.java` | 两台机器：括号配对、aⁿbⁿ |
 
 ## 运行
 
 ```bash
 cd compiler-course/25
 javac -d out *.java
-java -cp out Main                     # 两个内置例子
-java -cp out Main paren "(()())"
-java -cp out Main anbn  "aaabbb"
+java -cp out g.c.two.three.four.five.Main                     # 两个内置例子
+java -cp out g.c.two.three.four.five.Main paren "(()())"
+java -cp out g.c.two.three.four.five.Main anbn  "aaabbb"
 ```
 
 括号机器的规则只有四条：

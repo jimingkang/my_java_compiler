@@ -3,12 +3,12 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 for step in 1-parser 2-ast 3-symbols 4-interp 5-ir; do
-  (cd "$step" && rm -rf out && javac -encoding UTF-8 -d out *.java)
+  (cd "$step" && rm -rf out && javac -encoding UTF-8 -d out $(find . -name '*.java'))
 done
-run() { local step=$1; shift; echo; echo "===== $step $*"; (cd "$step" && java -cp out Main "$@"); }
-run 1-parser ../../sample.c
-run 2-ast ../../sample.c
-run 3-symbols ../../sample.c
-run 3-symbols ../../errors.c || true
-run 4-interp -t ../../sample.c
-run 5-ir ../../sample.c
+run() { local step=$1; pkg=$2; shift 2; echo; echo "===== $step $*"; (cd "$step" && java -cp out "$pkg.Main" "$@"); }
+run 1-parser one ../../sample.c -t
+run 2-ast two ../../sample.c
+run 3-symbols three ../../sample.c
+run 3-symbols three ../../errors.c || true
+run 4-interp four -t ../../sample.c
+run 5-ir five ../../sample.c

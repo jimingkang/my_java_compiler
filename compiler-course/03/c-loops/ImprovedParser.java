@@ -14,10 +14,10 @@
  * 少了一半的方法和递归深度，识别能力完全一样。
  */
 public class ImprovedParser {
-    private final Lexer lexer;
+    private final CLexer lexer;
     private boolean legal = true;
 
-    public ImprovedParser(Lexer lexer) { this.lexer = lexer; }
+    public ImprovedParser(CLexer lexer) { this.lexer = lexer; }
 
     public boolean isLegal() { return legal; }
 
@@ -27,26 +27,26 @@ public class ImprovedParser {
     }
 
     public void statements() {
-        while (legal && !lexer.match(Lexer.EOF)) {
+        while (legal && !lexer.match(CLexer.EOF)) {
             expression();
             if (!legal) return;
-            if (lexer.match(Lexer.SEMI)) lexer.advance();
+            if (lexer.match(CLexer.SEMI)) lexer.advance();
             else error("missing ';'");
         }
     }
 
     private void expression() {
         term();
-        while (legal && lexer.match(Lexer.PLUS)) {
+        while (legal && lexer.match(CLexer.PLUS)) {
             lexer.advance();
             term();
         }
-        if (legal && lexer.match(Lexer.UNKNOWN_SYMBOL)) error("unknown symbol");
+        if (legal && lexer.match(CLexer.UNKNOWN_SYMBOL)) error("unknown symbol");
     }
 
     private void term() {
         factor();
-        while (legal && lexer.match(Lexer.TIMES)) {
+        while (legal && lexer.match(CLexer.TIMES)) {
             lexer.advance();
             factor();
         }
@@ -54,13 +54,13 @@ public class ImprovedParser {
 
     private void factor() {
         if (!legal) return;
-        if (lexer.match(Lexer.NUM_OR_ID)) {
+        if (lexer.match(CLexer.NUM_OR_ID)) {
             lexer.advance();
-        } else if (lexer.match(Lexer.LP)) {
+        } else if (lexer.match(CLexer.LP)) {
             lexer.advance();
             expression();
             if (!legal) return;
-            if (lexer.match(Lexer.RP)) lexer.advance();
+            if (lexer.match(CLexer.RP)) lexer.advance();
             else error("missing ')'");
         } else {
             error("expected number, identifier or '('");

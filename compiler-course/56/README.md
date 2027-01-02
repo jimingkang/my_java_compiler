@@ -24,11 +24,11 @@ E -> E + E | E - E | E * E | E / E | E ^ E | ( E ) | NUM
 ```bash
 cd compiler-course/56
 javac -d out *.java
-java -cp out Main                                              # (1 + (2 * 3)) = 7
-java -cp out Main grammars/ambiguous-expr.g "2^3^2"            # (2 ^ (3 ^ 2)) = 512，右结合
-java -cp out Main grammars/ambiguous-expr.g "10-4-3"           # ((10 - 4) - 3) = 3，左结合
-java -cp out Main grammars/no-precedence.g "2*3+4"             # 不写声明：(2 * (3 + 4)) = 14，错了
-java -cp out Main grammars/dangling-else.g "if (a) if (b) x; else y;"
+java -cp out g.c.two.three.four.five.Main                                              # (1 + (two * 3)) = 7
+java -cp out g.c.two.three.four.five.Main grammars/ambiguous-expr.g "two^3^two"            # (two ^ (3 ^ two)) = 512，右结合
+java -cp out g.c.two.three.four.five.Main grammars/ambiguous-expr.g "10-4-3"           # ((10 - 4) - 3) = 3，左结合
+java -cp out g.c.two.three.four.five.Main grammars/no-precedence.g "two*3+4"             # 不写声明：(two * (3 + 4)) = 14，错了
+java -cp out g.c.two.three.four.five.Main grammars/dangling-else.g "if (a) if (b) x; else y;"
 ```
 
 悬空 else 只有一个冲突，默认移进，else 就归了里面那个 if：

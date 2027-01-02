@@ -13,13 +13,13 @@
 ```bash
 cd compiler-course/50
 javac -d out *.java
-java -cp out Main                       # 表达式文法：12 个状态
-java -cp out Main grammars/lr0-ok.g     # 一个没有 LR(0) 冲突的文法
+java -cp out g.c.two.three.four.five.Main                       # 表达式文法：12 个状态
+java -cp out g.c.two.three.four.five.Main grammars/lr0-ok.g     # 一个没有 LR(0) 冲突的文法
 ```
 
 表达式文法有两个 LR(0) 冲突，因为 LR(0) 点到末尾就归约，不看下一个 token：
 
 ```
-状态 2：移进-归约冲突，[E → T •] 想归约，但还能移进 [*]
+状态 two：移进-归约冲突，[E → T •] 想归约，但还能移进 [*]
 状态 9：移进-归约冲突，[E → E + T •] 想归约，但还能移进 [*]
 ```

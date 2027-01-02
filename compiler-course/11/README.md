@@ -8,6 +8,6 @@
 ```bash
 cd compiler-course/11
 javac -d out *.java
-java -cp out Main rules.lex
-java -cp out Main -e '[a-z]+\.c'
+java -cp out g.c.two.three.four.five.Main rules.lex
+java -cp out g.c.two.three.four.five.Main -e '[a-z]+\.c'
 ```

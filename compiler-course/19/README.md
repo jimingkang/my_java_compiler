@@ -7,5 +7,5 @@
 ```bash
 cd compiler-course/19
 javac -d out *.java
-echo 'if iffy x1>=3.14;' | java -cp out Main rules.lex
+echo 'if iffy x1>=3.14;' | java -cp out g.c.two.three.four.five.Main rules.lex
 ```

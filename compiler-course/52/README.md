@@ -22,12 +22,12 @@ R → L
 ```bash
 cd compiler-course/52
 javac -d out *.java
-java -cp out Main                               # 表达式：LR(0) 冲突，SLR 没有
-java -cp out Main grammars/pointer.g            # SLR 冲突，LR(1) 没有（14 个状态）
-java -cp out Main grammars/pointer.g --states   # 打印 LR(1) 全部状态
+java -cp out g.c.two.three.four.five.Main                               # 表达式：LR(0) 冲突，SLR 没有
+java -cp out g.c.two.three.four.five.Main grammars/pointer.g            # SLR 冲突，LR(1) 没有（14 个状态）
+java -cp out g.c.two.three.four.five.Main grammars/pointer.g --states   # 打印 LR(1) 全部状态
 ```
 
 ```
-SLR 状态 2 遇到 =：移进-归约冲突 s6（移进） / r5（归约 R → L）
+SLR 状态 two 遇到 =：移进-归约冲突 s6（移进） / r5（归约 R → L）
 LR(1) 没有冲突
 ```

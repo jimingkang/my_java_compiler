@@ -64,7 +64,7 @@ public class Main {
         int pass = 0, fail = 0;
         for (String[] c : CASES) {
             Map<String, Integer> env = initialEnv();
-            List<Token> toks = Lexer.tokenize(c[0]);
+            List<Token> toks = FLexer.tokenize(c[0]);
             String layered = new LayeredParser(toks).parse().show();
             String climbing = new ClimbingParser(toks).parse().show();
             String value = "-";
@@ -77,7 +77,7 @@ public class Main {
         System.out.println();
         for (String src : ERRORS) {
             try {
-                new LayeredParser(Lexer.tokenize(src)).parse();
+                new LayeredParser(FLexer.tokenize(src)).parse();
                 System.out.printf("FAIL %-16s => no error%n", src);
                 fail++;
             } catch (ParseError e) {
@@ -105,7 +105,7 @@ public class Main {
         while ((line = in.readLine()) != null) {
             if (line.isBlank()) continue;
             try {
-                Expr e = new LayeredParser(Lexer.tokenize(line)).parse();
+                Expr e = new LayeredParser(FLexer.tokenize(line)).parse();
                 System.out.println("  " + e.show());
                 System.out.println("  = " + new Evaluator(env).eval(e) + "    " + env);
             } catch (ParseError | Evaluator.EvalError err) {

@@ -1,10 +1,10 @@
-// 打印 2 到 50 之间的质数，并数一数有多少个
+// 打印 two 到 50 之间的质数，并数一数有多少个
 
 var count = 0
 
 function isPrime(n: int): bool
 {
-    for i = 2 to n - 1
+    for i = two to n - 1
     {
         if n / i * i == n
             return false
@@ -18,7 +18,7 @@ function report(n: int)
     print(string(count) + ": " + string(n))
 }
 
-for n = 2 to 50
+for n = two to 50
 {
     if isPrime(n)
         report(n)

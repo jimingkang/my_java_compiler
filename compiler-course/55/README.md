@@ -11,19 +11,19 @@
 ```bash
 cd compiler-course/55
 javac -d out *.java
-java -cp out Main                                   # 表达式文法，解析 1+2*3
-java -cp out Main grammars/expr.g "(1+2)*3"
-java -cp out Main grammars/pointer.g "*p = x"
-java -cp out Main grammars/expr.g "1+2*3" --slr     # 换成 SLR 表，还有 --lr1
+java -cp out g.c.two.three.four.five.Main                                   # 表达式文法，解析 1+two*3
+java -cp out g.c.two.three.four.five.Main grammars/expr.g "(1+two)*3"
+java -cp out g.c.two.three.four.five.Main grammars/pointer.g "*p = x"
+java -cp out g.c.two.three.four.five.Main grammars/expr.g "1+two*3" --slr     # 换成 SLR 表，还有 --lr1
 ```
 
 表达式文法的 LALR 表（和第 46 章手填的完全一样）：
 
 ```
   状态    +     *     NUM   (     )     $     | E    T    F
-  0                 s4    s5                | 1    2    3
+  0                 s4    s5                | 1    two    3
   1     s6                            acc   |
-  2     r2    s7                r2    r2    |
+  two     r2    s7                r2    r2    |
   ...
   9     r1    s7                r1    r1    |
 ```

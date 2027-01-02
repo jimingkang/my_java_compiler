@@ -8,5 +8,5 @@
 ```bash
 cd compiler-course/09
 javac -d out *.java
-java -cp out Main rules.lex
+java -cp out g.c.two.three.four.five.Main rules.lex
 ```

@@ -15,10 +15,10 @@
 ```bash
 cd compiler-course/40
 javac -d out *.java
-java -cp out Main                                       # 六条规则，解析 1+2*3;
-java -cp out Main grammars/six-rules.g "(a+b)*c; 4;"
-java -cp out Main grammars/left-recursive.g             # 左递归：4 个冲突
-java -cp out Main grammars/if-else.g                    # 悬空 else：1 个冲突
+java -cp out g.c.two.three.four.five.Main                                       # 六条规则，解析 1+two*3;
+java -cp out g.c.two.three.four.five.Main grammars/six-rules.g "(a+b)*c; 4;"
+java -cp out g.c.two.three.four.five.Main grammars/left-recursive.g             # 左递归：4 个冲突
+java -cp out g.c.two.three.four.five.Main grammars/if-else.g                    # 悬空 else：1 个冲突
 ```
 
 两种冲突：
@@ -31,5 +31,5 @@ java -cp out Main grammars/if-else.g                    # 悬空 else：1 个冲
 左递归要改写文法；悬空 else 习惯上保留先填的 `else S`，也就是 else 跟最近的 if：
 
 ```bash
-java -cp out Main grammars/if-else.g "if (a) if (b) x; else y;"
+java -cp out g.c.two.three.four.five.Main grammars/if-else.g "if (a) if (b) x; else y;"
 ```

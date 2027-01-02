@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/compiler-course/03/03.iml" filepath="$PROJECT_DIR$/compiler-course/03/03.iml" />
+      <module fileurl="file://$PROJECT_DIR$/compiler-course/compiler-course.iml" filepath="$PROJECT_DIR$/compiler-course/compiler-course.iml" />
+      <module fileurl="file://$PROJECT_DIR$/compiler-course/03/e-functions/e-functions.iml" filepath="$PROJECT_DIR$/compiler-course/03/e-functions/e-functions.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/my_java_compiler.iml" filepath="$PROJECT_DIR$/.idea/my_java_compiler.iml" />
+    </modules>
+  </component>
+</project>

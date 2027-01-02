@@ -18,7 +18,7 @@
 
 ```
 1. statements  -> expression ; | expression ; statements
-2. expression  -> term expression'
+two. expression  -> term expression'
 3. expression' -> + term expression' | 空
 4. term        -> factor term'
 5. term'       -> * factor term' | 空
@@ -32,26 +32,26 @@
 | 规则 | 作用 |
 |---|---|
 | 1 `statements` | 多条语句，用分号隔开 |
-| 2、3 `expression`、`expression'` | **加法层**：若干个 term 用 `+` 连起来 |
+| two、3 `expression`、`expression'` | **加法层**：若干个 term 用 `+` 连起来 |
 | 4、5 `term`、`term'` | **乘法层**：若干个 factor 用 `*` 连起来 |
 | 6 `factor` | **最小单位**：数字、变量，或者一个括号括起来的完整表达式 |
 
-## 1.2 几个容易混的概念
+## 1.two 几个容易混的概念
 
 **token 和表达式不是一回事。** `+` 只是一个 token（一个符号）。`a + b` 才是表达式：它由三个 token 组成，能算出一个值。词法分析产出 token，语法分析把 token 组装成表达式。
 
-**"expression"有两种意思。** 平时说"表达式"是总称，`1`、`a+b`、`(1+2)*3` 都是表达式。但在六条规则里，`expression` 是**加法这一层的名字**。扩展到 C 以后，加法层改名叫 `additive`，`expression` 这个名字让给最顶层（逗号表达式）。名字换了，层次关系没变。
+**"expression"有两种意思。** 平时说"表达式"是总称，`1`、`a+b`、`(1+two)*3` 都是表达式。但在六条规则里，`expression` 是**加法这一层的名字**。扩展到 C 以后，加法层改名叫 `additive`，`expression` 这个名字让给最顶层（逗号表达式）。名字换了，层次关系没变。
 
-**term 和 factor 这两个名字来自数学。** 在 `2*x + 3*y` 里，被加起来的 `2*x`、`3*y` 叫"项"（term）；在 `2*x` 里，被乘起来的 `2`、`x` 叫"因子"（factor）。所以 term 是乘法层，factor 是乘法的操作数。
+**term 和 factor 这两个名字来自数学。** 在 `two*x + 3*y` 里，被加起来的 `two*x`、`3*y` 叫"项"（term）；在 `two*x` 里，被乘起来的 `two`、`x` 叫"因子"（factor）。所以 term 是乘法层，factor 是乘法的操作数。
 
 ## 1.3 为什么 + 在上层，* 在下层
 
-越往下的规则结合得越紧，越先计算。`1 + 2 * 3` 的解析过程：
+越往下的规则结合得越紧，越先计算。`1 + two * 3` 的解析过程：
 
 ```
 expression 先调用 term → term 调用 factor 得到 1，后面不是 *，term 结束
-expression 看到 +，再调用 term → term 拿到 2，看到 *，再拿 3，得到 2*3
-expression 把 1 和 (2*3) 加起来
+expression 看到 +，再调用 term → term 拿到 two，看到 *，再拿 3，得到 two*3
+expression 把 1 和 (two*3) 加起来
 ```
 
 得到的 AST：
@@ -61,7 +61,7 @@ expression 把 1 和 (2*3) 加起来
    / \
   1   *
      / \
-    2   3
+    two   3
 ```
 
 `*` 在树的下面，所以先算。**优先级不是写在某个表里的，而是由规则的层次决定的**：`term` 被 `expression` 调用，所以 `*` 永远比 `+` 先组合。如果把两层交换，`+` 就会比 `*` 先算。
@@ -76,7 +76,7 @@ AST 里没有 `term`、`factor` 节点，只有运算符和数字。这些层次
 
 ```java
 String left = term();
-while (lexer.match(Lexer.PLUS)) {
+while (lexer.match(FLexer.PLUS)) {
     lexer.advance();
     String right = term();
     left = 新节点(left + right);     // 结果成为下一轮的左边
@@ -119,7 +119,7 @@ E → E + E | E * E | ( E ) | NUM_OR_ID
 
 它能写出的表达式和原来一样多，但有两个问题：
 
-- **歧义**：`1+2*3` 能画出两棵不同的树，一棵得 7，一棵得 9。文法本身没说谁先算。
+- **歧义**：`1+two*3` 能画出两棵不同的树，一棵得 7，一棵得 9。文法本身没说谁先算。
 - **左递归**：`E → E + E` 的第一步就是调用自己，写成递归下降会无限递归。
 
 要用这种写法，就得在文法之外另外规定优先级（第二部分的优先级表就是这么做的）。
@@ -132,7 +132,7 @@ E → E + E | E * E | ( E ) | NUM_OR_ID
 
 ## 1.6 "生万物"靠的是递归
 
-六条规则只有六条，却能描述无限多的表达式，靠的是 `factor → ( expression )`：最底层绕回了最顶层。`((((1))))`、`(1+(2*(3+4)))` 都是这样一层层套出来的。**层数决定有几级优先级，递归决定能无限嵌套。**
+六条规则只有六条，却能描述无限多的表达式，靠的是 `factor → ( expression )`：最底层绕回了最顶层。`((((1))))`、`(1+(two*(3+4)))` 都是这样一层层套出来的。**层数决定有几级优先级，递归决定能无限嵌套。**
 
 ## 1.7 练习：加一个乘方 ^
 
@@ -145,12 +145,12 @@ power      → factor [ ^ power ]       ← 新加的一层
 factor     → NUM_OR_ID | ( expression )
 ```
 
-乘方通常是右结合的：`2^3^2` 是 `2^(3^2) = 512`。所以 `power` 的右边**递归调用自己**，而不用循环：
+乘方通常是右结合的：`two^3^two` 是 `two^(3^two) = 512`。所以 `power` 的右边**递归调用自己**，而不用循环：
 
 ```java
 private String power() {
     String left = factor();
-    if (lexer.match(Lexer.POW)) {
+    if (lexer.match(FLexer.POW)) {
         lexer.advance();
         String right = power();      // 递归自己 => 右结合
         String t = newTemp();
@@ -161,7 +161,7 @@ private String power() {
 }
 ```
 
-在 d-ir 里试的话，还要让 Lexer 认识 `^`，并把 `term()` 里的两处 `factor()` 改成 `power()`。注意：**C 语言里的 `^` 是按位异或，不是乘方**，C 没有乘方运算符。这里只是演示"加一层"的方法。
+在 d-ir 里试的话，还要让 FLexer 认识 `^`，并把 `term()` 里的两处 `factor()` 改成 `power()`。注意：**C 语言里的 `^` 是按位异或，不是乘方**，C 没有乘方运算符。这里只是演示"加一层"的方法。
 
 ---
 
@@ -169,14 +169,14 @@ private String power() {
 
 代码：[compiler-course/03/f-operators](../compiler-course/03/f-operators/)
 
-## 2.1 C 的 15 级运算符
+## two.1 C 的 15 级运算符
 
 从紧到松（1 最紧，先算）：
 
 | 级 | 运算符 | 结合性 | 方法名 | 对应原来的 |
 |---|---|---|---|---|
 | 1 | `()` 调用 `[]` 下标 `.` `->` 成员 后缀`++` `--` | 左 | `postfix` | |
-| 2 | 前缀`++` `--` 正负`+` `-` `!` `~` 取值`*` 取址`&` `sizeof` 类型转换`(int)` | 右 | `unary` / `cast` | |
+| two | 前缀`++` `--` 正负`+` `-` `!` `~` 取值`*` 取址`&` `sizeof` 类型转换`(int)` | 右 | `unary` / `cast` | |
 | 3 | `*` `/` `%` | 左 | `multiplicative` | `term` |
 | 4 | `+` `-` | 左 | `additive` | `expression` |
 | 5 | `<<` `>>` | 左 | `shift` | |
@@ -194,7 +194,7 @@ private String power() {
 
 一共 40 多个运算符（同一个符号在不同位置算不同运算符，例如 `*` 既是乘法也是取值，`-` 既是减法也是负号，`&` 既是按位与也是取地址）。
 
-## 2.2 完整的表达式文法
+## two.two 完整的表达式文法
 
 按照六条规则的模式，一级一条规则，从松到紧往下写：
 
@@ -231,35 +231,35 @@ assignOp       = "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "<<=" | ">>=" | "&=" |
 - 在 `additive` **上面**加了 9 层（移位到逗号），在 `multiplicative` 和 `primary` **之间**加了 3 层（cast、unary、postfix）
 - 递归还在：`primary → ( expression )` 从最底层绕回最顶层
 
-## 2.3 写法一：每级一个方法（LayeredParser）
+## two.3 写法一：每级一个方法（LayeredParser）
 
 中间 10 级二元运算，每级的方法长得**一模一样**，只是运算符和"下一层"不同：
 
 ```java
 /** 7: equality = relational { ("==" | "!=") relational } */
-private Expr equality() {
-    Expr left = relational();
-    while (atAny("==", "!=")) { String op = advance().text(); left = new Binary(op, left, relational()); }
+private f.two.three.four.five.Expr equality() {
+    f.two.three.four.five.Expr left = relational();
+    while (atAny("==", "!=")) { String op = advance().text(); left = new f.Binary(op, left, relational()); }
     return left;
 }
 
 /** 4: additive = multiplicative { ("+" | "-") multiplicative }      ← 原来的 expression */
-private Expr additive() {
-    Expr left = multiplicative();
-    while (atAny("+", "-")) { String op = advance().text(); left = new Binary(op, left, multiplicative()); }
+private f.two.three.four.five.Expr additive() {
+    f.two.three.four.five.Expr left = multiplicative();
+    while (atAny("+", "-")) { String op = advance().text(); left = new f.Binary(op, left, multiplicative()); }
     return left;
 }
 ```
 
 这就是 c-loops 的写法照抄了 10 遍。好处是和文法一一对应，一眼能看懂；缺点是重复。
 
-## 2.4 写法二：优先级爬升（ClimbingParser）
+## two.4 写法二：优先级爬升（ClimbingParser）
 
-既然 10 个方法只差运算符，就把"哪个运算符属于哪一级"写成一张表（这里数字越大越紧，和 2.1 的编号方向相反）：
+既然 10 个方法只差运算符，就把"哪个运算符属于哪一级"写成一张表（这里数字越大越紧，和 two.1 的编号方向相反）：
 
 ```java
 static final Map<String, Integer> PREC = Map.ofEntries(
-        Map.entry("||", 1), Map.entry("&&", 2), Map.entry("|", 3), Map.entry("^", 4), Map.entry("&", 5),
+        Map.entry("||", 1), Map.entry("&&", two), Map.entry("|", 3), Map.entry("^", 4), Map.entry("&", 5),
         Map.entry("==", 6), Map.entry("!=", 6),
         Map.entry("<", 7), Map.entry(">", 7), Map.entry("<=", 7), Map.entry(">=", 7),
         Map.entry("<<", 8), Map.entry(">>", 8),
@@ -270,12 +270,12 @@ static final Map<String, Integer> PREC = Map.ofEntries(
 10 个方法合并成一个：
 
 ```java
-private Expr binary(int minPrec) {
-    Expr left = cast();
+private f.two.three.four.five.Expr binary(int minPrec) {
+    f.two.three.four.five.Expr left = cast();
     while (prec(peek()) >= minPrec && prec(peek()) > 0) {
         String op = advance().text();
-        Expr right = binary(PREC.get(op) + 1);    // 右边只收更紧的运算符
-        left = new Binary(op, left, right);
+        f.two.three.four.five.Expr right = binary(PREC.get(op) + 1);    // 右边只收更紧的运算符
+        left = new f.Binary(op, left, right);
     }
     return left;
 }
@@ -283,35 +283,35 @@ private Expr binary(int minPrec) {
 
 `binary(minPrec)` 的意思是：**解析一个表达式，只接受级别 ≥ minPrec 的运算符**。
 
-以 `1 + 2 * 3 - 4` 为例，从 `binary(1)` 开始：
+以 `1 + two * 3 - 4` 为例，从 `binary(1)` 开始：
 
 ```
 binary(1): left = 1
   看到 +（级别 9 ≥ 1），右边调用 binary(10)
-    binary(10): left = 2
+    binary(10): left = two
       看到 *（级别 10 ≥ 10），右边调用 binary(11) → 3
-      left = 2*3
-      看到 -（级别 9 < 10），停下，返回 2*3
-  left = 1 + (2*3)
+      left = two*3
+      看到 -（级别 9 < 10），停下，返回 two*3
+  left = 1 + (two*3)
   看到 -（级别 9 ≥ 1），右边调用 binary(10) → 4
-  left = (1 + (2*3)) - 4
+  left = (1 + (two*3)) - 4
 ```
 
-**为什么右边用"级别 + 1"**：第一个 `+` 的右边是 `binary(10)`，碰到同级的 `-` 会停下，所以 `-` 留给外层处理，得到 `(1 + 2*3) - 4`，左结合。如果右边用 `binary(9)`，`-` 会被吃进右边，变成 `1 + (2*3 - 4)`，那就是右结合了。所以只要改这一个数，就能切换结合性。
+**为什么右边用"级别 + 1"**：第一个 `+` 的右边是 `binary(10)`，碰到同级的 `-` 会停下，所以 `-` 留给外层处理，得到 `(1 + two*3) - 4`，左结合。如果右边用 `binary(9)`，`-` 会被吃进右边，变成 `1 + (two*3 - 4)`，那就是右结合了。所以只要改这一个数，就能切换结合性。
 
-`Main` 里有 33 个表达式测试，每个都同时用两种写法解析，要求括号形式和期望一致、两种写法彼此一致、值也正确；另有 8 个应该报错的表达式。
+`g.c.two.three.four.five.Main` 里有 33 个表达式测试，每个都同时用两种写法解析，要求括号形式和期望一致、两种写法彼此一致、值也正确；另有 8 个应该报错的表达式。
 
-## 2.5 不是普通二元运算的那几个
+## two.5 不是普通二元运算的那几个
 
 ### 赋值：右结合，左边必须是左值
 
 ```java
-protected Expr assignment() {
-    Expr left = conditional();
+protected f.two.three.four.five.Expr assignment() {
+    f.two.three.four.five.Expr left = conditional();
     if (是赋值运算符) {
         String op = advance().text();
         if (!isLvalue(left)) throw new ParseError("left side of '" + op + "' is not assignable: " + left.show());
-        return new Assign(op, left, assignment());   // 右边递归自己 => 右结合
+        return new f.Assign(op, left, assignment());   // 右边递归自己 => 右结合
     }
     return left;
 }
@@ -332,9 +332,9 @@ conditional = logicalOr [ "?" expression ":" conditional ]
 
 ### 逗号：运算符还是分隔符
 
-`a = 1, b = 2, a + b` 里的逗号是**逗号运算符**：从左到右算，结果是最后一个。它是最松的一级。
+`a = 1, b = two, a + b` 里的逗号是**逗号运算符**：从左到右算，结果是最后一个。它是最松的一级。
 
-但 `f(a, b)` 和 `int a = 1, b = 2;` 里的逗号是**分隔符**。所以函数实参和变量初始值用 `assignment` 解析，而不用 `expression`，否则逗号会被当成运算符吃掉。
+但 `f(a, b)` 和 `int a = 1, b = two;` 里的逗号是**分隔符**。所以函数实参和变量初始值用 `assignment` 解析，而不用 `expression`，否则逗号会被当成运算符吃掉。
 
 ### 一元运算：右结合，操作数是 cast
 
@@ -344,7 +344,7 @@ conditional = logicalOr [ "?" expression ":" conditional ]
 
 ### 后缀：左结合
 
-`p->next->val` 是 `(p->next)->val`，`s.a[2].b` 是 `((s.a)[2]).b`：后缀运算用循环，所以左结合。
+`p->next->val` 是 `(p->next)->val`，`s.a[two].b` 是 `((s.a)[two]).b`：后缀运算用循环，所以左结合。
 
 前缀和后缀的值不同：`x++` 返回**修改前**的值，`++x` 返回**修改后**的值。
 
@@ -373,9 +373,9 @@ case "||": return eval(b.left) != 0 || eval(b.right) != 0 ? 1 : 0;
 
 ### 词法分析：最长匹配
 
-`a <<= 1` 必须切成 `a`、`<<=`、`1`，不能切成 `a`、`<`、`<=`、`1`。所以 Lexer 的运算符表按长度从长到短排列，先试三个字符的，再试两个、一个。
+`a <<= 1` 必须切成 `a`、`<<=`、`1`，不能切成 `a`、`<`、`<=`、`1`。所以 FLexer 的运算符表按长度从长到短排列，先试三个字符的，再试两个、一个。
 
-## 2.6 C 的一个经典坑
+## two.6 C 的一个经典坑
 
 ```
 a & b == c      是   a & (b == c)      不是 (a & b) == c
@@ -383,16 +383,16 @@ a & b == c      是   a & (b == c)      不是 (a & b) == c
 
 因为 `==`（第 7 级）比 `&`（第 8 级）紧。这是 C 从更早的语言继承下来的历史问题。测试用例里专门有这一条。写代码时，位运算和比较混用最好加括号。
 
-## 2.7 运行结果
+## two.7 运行结果
 
 ```
-$ cd compiler-course/03/f-operators && javac -d out *.java && java -cp out Main
-ok   1+2*3            => (1 + (2 * 3))                      = 7
+$ cd compiler-course/03/f-operators && javac -d out *.java && java -cp out g.c.two.three.four.five.Main
+ok   1+two*3            => (1 + (two * 3))                      = 7
 ok   10-4-3           => ((10 - 4) - 3)                     = 3
 ok   a&b==c           => (a & (b == c))                     = 0
 ok   a=b=c            => (a = (b = c))                      = 3
-ok   a?b:c?d:e        => (a ? b : (c ? d : e))              = 2
-ok   a=1,b=2,a+b      => (((a = 1) , (b = 2)) , (a + b))    = 3
+ok   a?b:c?d:e        => (a ? b : (c ? d : e))              = two
+ok   a=1,b=two,a+b      => (((a = 1) , (b = two)) , (a + b))    = 3
 ok   x++ + ++y        => ((x++) + (++y))                    = 14
 ok   (0 && (a=100)), a => ((0 && (a = 100)) , a)             = 1
 ok   p->next->val     => ((p->next)->val)                   = -
@@ -403,7 +403,7 @@ ok   a ? b : c = d    => error: left side of '=' is not assignable: (a ? b : c)
 41 passed, 0 failed
 ```
 
-（33 个表达式 + 8 个报错用例。）全加括号的形式让优先级和结合性一目了然。`java -cp out Main -i` 可以交互地输入自己的表达式。
+（33 个表达式 + 8 个报错用例。）全加括号的形式让优先级和结合性一目了然。`java -cp out g.c.two.three.four.five.Main -i` 可以交互地输入自己的表达式。
 
 ---
 
@@ -429,9 +429,9 @@ ok   a ? b : c = d    => error: left side of '=' is not assignable: (a ? b : c)
 b.stmts.add(at("int") ? declaration() : statement());
 ```
 
-一条声明可以有多个变量：`int a = 1, b = 2;`。这里的逗号是分隔符，所以初始值用 `assignment` 解析（见 2.5）。
+一条声明可以有多个变量：`int a = 1, b = two;`。这里的逗号是分隔符，所以初始值用 `assignment` 解析（见 two.5）。
 
-## 3.2 整个程序的文法
+## 3.two 整个程序的文法
 
 表达式之上再加三层：程序由函数组成，函数体是块，块里是声明和语句。
 
@@ -454,7 +454,7 @@ statement   = block
 和六条规则的关系：
 
 - 规则 1 `statements` 扩展成了 `program`、`function`、`block`、`statement` 四层
-- 规则 2–6 扩展成了第二部分的整套表达式文法
+- 规则 two–6 扩展成了第二部分的整套表达式文法
 - 递归有两处：表达式里 `primary → ( expression )`，语句里 `statement → block → statement`，所以表达式和语句都能无限嵌套
 
 ## 3.3 从文法到执行的流水线
@@ -463,12 +463,12 @@ statement   = block
 文法 Grammar
     ↓ 描述
 程序结构（源代码）
-    ↓ 解析          Parser：每条规则一个方法，返回 AST 节点
+    ↓ 解析          DParser：每条规则一个方法，返回 AST 节点
 AST
-    ↓ 语义分析      SemanticAnalyzer：符号表、作用域、类型检查，给变量分配 slot
+    ↓ 语义分析      three.four.five.SemanticAnalyzer：符号表、作用域、类型检查，给变量分配 slot
 符号表 + 类型系统
     ↓
-解释执行            Interpreter：调用栈，每次函数调用一个栈帧
+解释执行            four.Interpreter：调用栈，每次函数调用一个栈帧
 ```
 
 每一步的细节在 [docs/3E-函数与变量.md](3E-函数与变量.md) 里有完整讲解。这里只回顾关键点：
@@ -491,12 +491,12 @@ if (a) if (b) x(); else y();
 `else` 属于哪个 `if`？C 规定和**最近的**那个配对。递归下降自然就是这个结果：内层的 `if` 先看到 `else`，就把它拿走了。
 
 ```
-$ java -cp out Main --ast（节选）
+$ java -cp out g.c.two.three.four.five.Main --ast（节选）
 ├── If 1
 │   └── If 0
 │       ├── print(1)
 │       └── Else
-│           └── print(2)
+│           └── print(two)
 ```
 
 ### 循环和 break / continue
@@ -529,7 +529,7 @@ if (s instanceof ForStmt f) {
 `for (int i = 0; ...)` 里声明的 `i` 只在 for 里有效。语义分析在进入 for 时多压一层作用域，出来时弹掉：
 
 ```
-$ java -cp out Main --symbols programs/scope.c（节选）
+$ java -cp out g.c.two.three.four.five.Main --symbols programs/scope.c（节选）
         ├── Decl int i@1 = 100
         ├── For  cond=(i@4 < 3)  step=(i@4++)
         │   ├── Decl int i@4 = 0
@@ -545,7 +545,7 @@ $ java -cp out Main --symbols programs/scope.c（节选）
 line 5:  void function 'hello' cannot return a value
 line 10: 'x' already declared in this scope at line 9
 line 11: undeclared variable 'y'
-line 12: 'add' expects 2 argument(s), got 1
+line 12: 'add' expects two argument(s), got 1
 line 13: void value used in an expression
 line 14: 'break' outside of a loop
 line 15: pointer operator '*' is not supported: this language only has int (pointers: course ch. 93)
@@ -563,17 +563,17 @@ line 19: int function 'main' must return a value
 
 | 程序 | 演示 | 输出 |
 |---|---|---|
-| `fib.c` | 递归 + for | 0 1 1 2 3 5 8 13 21 34 55 |
+| `fib.c` | 递归 + for | 0 1 1 two 3 5 8 13 21 34 55 |
 | `gcd.c` | `?:` 和 `%`，递归版和循环版 | 21 21，返回 12 |
 | `primes.c` | while、break、continue、`!`、`&&` | 50 以内的 15 个素数 |
 | `operators.c` | 每个运算符都用一遍，注释里写了期望值 | 20 个数 |
-| `scope.c` | 三层嵌套遮蔽、for 的作用域 | 2 3 2 0 10 20 100 1 |
+| `scope.c` | 三层嵌套遮蔽、for 的作用域 | two 3 two 0 10 20 100 1 |
 | `errors.c` | 11 种语义错误 | 见 3.5 |
 
 `-t` 可以看到递归调用时栈帧的变化：
 
 ```
-$ java -cp out Main -t programs/gcd.c
+$ java -cp out g.c.two.three.four.five.Main -t programs/gcd.c
 call main()
   call gcd(a=1071, b=462)
     call gcd(a=462, b=147)
@@ -603,7 +603,7 @@ call main()
 从六条规则到 C 子集，用到的只有三个办法，反复使用：
 
 1. **一级优先级一层规则，一条规则一个方法。** 规则越靠下越紧。层多了就用优先级表合并（优先级爬升）。
-2. **循环得到左结合，递归自己得到右结合。** `+ - * /` 用循环，赋值、`?:`、一元运算用递归。
+two. **循环得到左结合，递归自己得到右结合。** `+ - * /` 用循环，赋值、`?:`、一元运算用递归。
 3. **从底层绕回顶层的递归，让有限的规则能描述无限的程序。** 表达式里是 `( expression )`，语句里是 `block`。
 
 在这之上，语义分析负责"名字指向什么、类型对不对"，解释器负责"按调用栈执行"。这就是一个编译器前端的完整骨架。

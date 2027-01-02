@@ -15,10 +15,10 @@
  * 与参考仓库相比修掉了：合法时多次打印 "legal"、出错后继续往下走。
  */
 public class BasicParser {
-    private final Lexer lexer;
+    private final BLexer lexer;
     private boolean legal = true;
 
-    public BasicParser(Lexer lexer) { this.lexer = lexer; }
+    public BasicParser(BLexer lexer) { this.lexer = lexer; }
 
     public boolean isLegal() { return legal; }
 
@@ -31,13 +31,13 @@ public class BasicParser {
     public void statements() {
         expression();
         if (!legal) return;
-        if (lexer.match(Lexer.SEMI)) {
+        if (lexer.match(BLexer.SEMI)) {
             lexer.advance();
         } else {
             error("missing ';'");
             return;
         }
-        if (!lexer.match(Lexer.EOF)) statements();   // 分号后还有内容，按右边那条规则继续
+        if (!lexer.match(BLexer.EOF)) statements();   // 分号后还有内容，按右边那条规则继续
     }
 
     /** 规则 2: expression -> term expression' */
@@ -49,11 +49,11 @@ public class BasicParser {
     /** 规则 3: expression' -> + term expression' | 空 */
     private void exprPrime() {
         if (!legal) return;
-        if (lexer.match(Lexer.PLUS)) {
+        if (lexer.match(BLexer.PLUS)) {
             lexer.advance();
             term();
             exprPrime();
-        } else if (lexer.match(Lexer.UNKNOWN_SYMBOL)) {
+        } else if (lexer.match(BLexer.UNKNOWN_SYMBOL)) {
             error("unknown symbol");
         }
         // 否则就是"空"：什么也不读，直接返回
@@ -68,7 +68,7 @@ public class BasicParser {
     /** 规则 5: term' -> * factor term' | 空 */
     private void termPrime() {
         if (!legal) return;
-        if (lexer.match(Lexer.TIMES)) {
+        if (lexer.match(BLexer.TIMES)) {
             lexer.advance();
             factor();
             termPrime();
@@ -78,13 +78,13 @@ public class BasicParser {
     /** 规则 6: factor -> NUM_OR_ID | ( expression ) */
     private void factor() {
         if (!legal) return;
-        if (lexer.match(Lexer.NUM_OR_ID)) {
+        if (lexer.match(BLexer.NUM_OR_ID)) {
             lexer.advance();
-        } else if (lexer.match(Lexer.LP)) {
+        } else if (lexer.match(BLexer.LP)) {
             lexer.advance();
             expression();
             if (!legal) return;
-            if (lexer.match(Lexer.RP)) lexer.advance();
+            if (lexer.match(BLexer.RP)) lexer.advance();
             else error("missing ')'");
         } else {
             error("expected number, identifier or '('");

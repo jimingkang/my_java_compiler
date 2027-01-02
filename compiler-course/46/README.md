@@ -6,7 +6,7 @@
 
 ```
 1. E → E + T    3. T → T * F    5. F → n
-2. E → T        4. T → F        6. F → ( E )
+two. E → T        4. T → F        6. F → ( E )
 ```
 
 什么时候移进、什么时候归约，靠一个有限状态机：状态表示"栈上目前凑出了什么"，查 ACTION[状态, token] 决定动作，归约后查 GOTO[状态, 非终结符] 决定新状态。这一章的表是手填的（第 49–54 章会自动算出同一张表）。
@@ -18,15 +18,15 @@
 ```bash
 cd compiler-course/46
 javac -d out *.java
-java -cp out Main "1+2*3"
-java -cp out Main "(1+2)*3"
+java -cp out g.c.two.three.four.five.Main "1+two*3"
+java -cp out g.c.two.three.four.five.Main "(1+two)*3"
 ```
 
 ```
 步   状态栈         符号栈         值栈        剩余输入   动作
-9    0 1 6 9       $ E + T       1 · 2       *3$       s7：移进 *          ← 看到 *，先不加
+9    0 1 6 9       $ E + T       1 · two       *3$       s7：移进 *          ← 看到 *，先不加
 ...
-12   0 1 6 9 7 10  $ E + T * F   1 · 2 · 3   $         r3：归约 T → T * F
+12   0 1 6 9 7 10  $ E + T * F   1 · two · 3   $         r3：归约 T → T * F
 13   0 1 6 9       $ E + T       1 · 6       $         r1：归约 E → E + T
 14   0 1           $ E           7           $         接受，结果 = 7
 ```

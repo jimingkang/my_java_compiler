@@ -7,6 +7,6 @@
 ```bash
 cd compiler-course/15
 javac -d out *.java
-java -cp out Main -e 'a(b|c)*'
-java -cp out Main rules.lex
+java -cp out g.c.two.three.four.five.Main -e 'a(b|c)*'
+java -cp out g.c.two.three.four.five.Main rules.lex
 ```
